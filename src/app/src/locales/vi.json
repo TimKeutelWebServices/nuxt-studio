@@ -79,6 +79,8 @@
       "branch": "Nhánh",
       "file": "Tập tin",
       "description": "Nội dung trên {providerName} khác với phiên bản trang web của bạn. Hãy đảm bảo các thay đổi mới nhất đã được triển khai và làm mới trang.",
+      "ignoreAction": "Bỏ qua & tiếp tục",
+      "ignoreHint": "Loại bỏ phiên bản trên website của tệp này và tiếp tục với nội dung từ {providerName}.",
       "websiteVersion": "Website"
     },
     "nav": {

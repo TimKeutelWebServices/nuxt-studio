@@ -79,6 +79,8 @@
       "branch": "分支",
       "file": "檔案",
       "description": "{providerName} 上的內容與您的網站版本不同。請確認您的最新變更已部署，然後重新整理頁面。",
+      "ignoreAction": "捨棄並繼續編輯",
+      "ignoreHint": "捨棄此檔案的網站版本，並以 {providerName} 上的內容繼續編輯。",
       "websiteVersion": "網站"
     },
     "nav": {

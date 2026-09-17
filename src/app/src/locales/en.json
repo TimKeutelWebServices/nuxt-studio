@@ -80,6 +80,8 @@
       "branch": "Branch",
       "file": "File",
       "description": "The content on {providerName} differs from your website version. Ensure your latest changes are deployed and refresh the page.",
+      "ignoreAction": "Discard & continue editing",
+      "ignoreHint": "Drops the website version of this file and continues from the {providerName} content.",
       "websiteVersion": "Website"
     },
     "nav": {

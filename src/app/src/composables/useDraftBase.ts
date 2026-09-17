@@ -229,7 +229,10 @@ export function useDraftBase<T extends DatabaseItem | MediaItem>(
     const storedList = await storage.getKeys().then(async (keys) => {
       return Promise.all(keys.map(async (key) => {
         const item = await storage.getItem(key) as DraftItem
-        if (item.status === DraftStatus.Pristine) {
+        // A Pristine draft holds no change worth keeping — unless it only
+        // exists to record "the user dropped the website version of this file",
+        // which has to survive a reload or the conflict banner comes right back.
+        if (item.status === DraftStatus.Pristine && !item.conflictIgnored) {
           await storage.removeItem(key)
           return null
         }

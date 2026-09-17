@@ -79,6 +79,8 @@
       "branch": "Grein",
       "file": "Fil",
       "description": "Innhaldet på {providerName} skil seg frå versjonen på nettsida di. Sørg for at dei nyaste endringane er rulla ut og oppdater sida.",
+      "ignoreAction": "Forkast og hald fram",
+      "ignoreHint": "Forkastar nettsideversjonen av denne fila og held fram med innhaldet frå {providerName}.",
       "websiteVersion": "Nettside"
     },
     "nav": {

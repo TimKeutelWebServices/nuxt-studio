@@ -79,6 +79,8 @@
       "branch": "Gren",
       "file": "Fil",
       "description": "Innholdet på {providerName} avviker fra versjonen på nettsiden din. Sørg for at de nyeste endringene er rullet ut og oppdater siden.",
+      "ignoreAction": "Forkast og fortsett",
+      "ignoreHint": "Forkaster nettsideversjonen av denne filen og fortsetter med innholdet fra {providerName}.",
       "websiteVersion": "Nettside"
     },
     "nav": {

@@ -79,6 +79,8 @@
       "branch": "Haara",
       "file": "Tiedosto",
       "description": "{providerName} sisältö poikkeaa nettisivun versiosta. Varmista että uusimmat muutokset on otettu käyttöön ja sivu ladattuna uudelleen.",
+      "ignoreAction": "Hylkää ja jatka",
+      "ignoreHint": "Hylkää tämän tiedoston verkkosivuversion ja jatkaa {providerName}-sisällöstä.",
       "websiteVersion": "Sivusto"
     },
     "nav": {

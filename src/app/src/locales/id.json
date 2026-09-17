@@ -79,6 +79,8 @@
       "branch": "Branch",
       "file": "Berkas",
       "description": "Konten pada {providerName} berbeda dengan versi situs web Anda. Pastikan perubahan terbaru Anda telah di-deploy dan segarkan halaman.",
+      "ignoreAction": "Abaikan & lanjutkan",
+      "ignoreHint": "Membuang versi situs web dari berkas ini dan melanjutkan dengan konten dari {providerName}.",
       "websiteVersion": "Situs Web"
     },
     "nav": {

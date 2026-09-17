@@ -79,6 +79,8 @@
       "branch": "Branch",
       "file": "File",
       "description": "Il contenuto su {providerName} differisce dalla versione del tuo sito web. Assicurati che le tue ultime modifiche siano pubblicate e aggiorna la pagina.",
+      "ignoreAction": "Ignora e continua",
+      "ignoreHint": "Scarta la versione del sito per questo file e continua con il contenuto di {providerName}.",
       "websiteVersion": "Sito web"
     },
     "nav": {

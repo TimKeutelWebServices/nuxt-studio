@@ -79,6 +79,8 @@
       "branch": "Ág",
       "file": "Fájl",
       "description": "A(z) {providerName} tartalma eltér a weboldal verziójától. Győződjön meg róla, hogy a legújabb változtatások közzé lettek téve, majd frissítse az oldalt.",
+      "ignoreAction": "Elvetés és folytatás",
+      "ignoreHint": "Elveti a fájl weboldalon lévő változatát, és a {providerName} tartalmával folytatja.",
       "websiteVersion": "Weboldal"
     },
     "nav": {

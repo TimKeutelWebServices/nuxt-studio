@@ -187,6 +187,16 @@ export declare interface DraftItem<T = DatabaseItem | MediaItem> {
      */
     conflict?: ContentConflict;
     /**
+     * Marks the draft as "the user chose to drop the website version of this file
+     * and continue from the content currently on the Git remote."
+     *
+     * Set by `useDraftDocuments.resolveConflict(fsPath)`. It keeps an otherwise
+     * Pristine draft in IndexedDB so the conflict banner does not come back on
+     * the next reload, where the database dump would hand us the stale website
+     * version again.
+     */
+    conflictIgnored?: boolean;
+    /**
      * Marks the draft as "the user explicitly accepted the comark
      * formatting for this file." Even if there is no manual updates from the editor.
      *
@@ -575,10 +585,12 @@ export declare enum VideoFileExtension {
 export { }
 
 
-declare module '@tiptap/vue-3' {
+declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        videoPicker: {
-            insertVideoPicker: () => ReturnType;
+        aiTransform: {
+            transformSelection: (mode: string, transformFn: () => Promise<string>) => ReturnType;
+            acceptTransform: () => ReturnType;
+            declineTransform: () => ReturnType;
         };
     }
 }
@@ -586,19 +598,34 @@ declare module '@tiptap/vue-3' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        Binding: {
+        completion: {
             /**
-             * Insert a binding node
+             * Trigger AI completion manually
              */
-            setBinding: (attrs: BindingAttrs) => ReturnType;
+            triggerCompletion: () => ReturnType;
             /**
-             * Update the current binding node attributes
+             * Accept the current completion
              */
-            updateBinding: (attrs: BindingAttrs) => ReturnType;
+            acceptCompletion: () => ReturnType;
             /**
-             * Remove current binding node
+             * Dismiss the current completion
              */
-            unsetBinding: () => ReturnType;
+            dismissCompletion: () => ReturnType;
+        };
+    }
+    interface Storage {
+        aiCompletion: CompletionStorage;
+    }
+}
+
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
+        InlineElement: {
+            /**
+             * Toggle a InlineElement
+             */
+            setInlineElement: (tag: string) => ReturnType;
         };
     }
 }
@@ -606,8 +633,19 @@ declare module '@tiptap/core' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        callout: {
-            setCallout: (tag: string, slot?: string) => ReturnType;
+        SpanStyle: {
+            /**
+             * Wrap selection (or insert empty) with span-style node
+             */
+            setSpanStyle: (attributes?: SpanStyleAttrs) => ReturnType;
+            /**
+             * Update attributes on current span-style node
+             */
+            updateSpanStyle: (attributes?: SpanStyleAttrs) => ReturnType;
+            /**
+             * Remove the current span-style node (unwrap content)
+             */
+            unsetSpanStyle: () => ReturnType;
         };
     }
 }
@@ -642,18 +680,6 @@ declare module '@tiptap/vue-3' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        InlineElement: {
-            /**
-             * Toggle a InlineElement
-             */
-            setInlineElement: (tag: string) => ReturnType;
-        };
-    }
-}
-
-
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
         Slot: {
             /**
              * Override backspace command
@@ -668,21 +694,10 @@ declare module '@tiptap/core' {
 }
 
 
-declare module '@tiptap/core' {
+declare module '@tiptap/vue-3' {
     interface Commands<ReturnType> {
-        SpanStyle: {
-            /**
-             * Wrap selection (or insert empty) with span-style node
-             */
-            setSpanStyle: (attributes?: SpanStyleAttrs) => ReturnType;
-            /**
-             * Update attributes on current span-style node
-             */
-            updateSpanStyle: (attributes?: SpanStyleAttrs) => ReturnType;
-            /**
-             * Remove the current span-style node (unwrap content)
-             */
-            unsetSpanStyle: () => ReturnType;
+        videoPicker: {
+            insertVideoPicker: () => ReturnType;
         };
     }
 }
@@ -690,10 +705,19 @@ declare module '@tiptap/core' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        aiTransform: {
-            transformSelection: (mode: string, transformFn: () => Promise<string>) => ReturnType;
-            acceptTransform: () => ReturnType;
-            declineTransform: () => ReturnType;
+        Binding: {
+            /**
+             * Insert a binding node
+             */
+            setBinding: (attrs: BindingAttrs) => ReturnType;
+            /**
+             * Update the current binding node attributes
+             */
+            updateBinding: (attrs: BindingAttrs) => ReturnType;
+            /**
+             * Remove current binding node
+             */
+            unsetBinding: () => ReturnType;
         };
     }
 }
@@ -701,22 +725,8 @@ declare module '@tiptap/core' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        completion: {
-            /**
-             * Trigger AI completion manually
-             */
-            triggerCompletion: () => ReturnType;
-            /**
-             * Accept the current completion
-             */
-            acceptCompletion: () => ReturnType;
-            /**
-             * Dismiss the current completion
-             */
-            dismissCompletion: () => ReturnType;
+        callout: {
+            setCallout: (tag: string, slot?: string) => ReturnType;
         };
-    }
-    interface Storage {
-        aiCompletion: CompletionStorage;
     }
 }

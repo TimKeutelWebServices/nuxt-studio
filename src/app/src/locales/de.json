@@ -79,6 +79,8 @@
       "branch": "Branch",
       "file": "Datei",
       "description": "Der Inhalt auf {providerName} unterscheidet sich von der Webseite-Version. Stelle sicher, dass deine neuesten Änderungen deployed sind, und aktualisiere die Seite.",
+      "ignoreAction": "Verwerfen & weiterarbeiten",
+      "ignoreHint": "Verwirft die Webseite-Version dieser Datei und arbeitet mit dem Inhalt von {providerName} weiter.",
       "websiteVersion": "Webseite"
     },
     "nav": {
