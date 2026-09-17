@@ -79,6 +79,8 @@
       "branch": "Rama",
       "file": "Archivo",
       "description": "El contenido en {providerName} difiere de su versión del sitio web. Asegúrese de que sus últimos cambios estén desplegados y actualice la página.",
+      "ignoreAction": "Descartar y continuar",
+      "ignoreHint": "Descarta la versión del sitio web de este archivo y continúa con el contenido de {providerName}.",
       "websiteVersion": "Sitio web"
     },
     "nav": {

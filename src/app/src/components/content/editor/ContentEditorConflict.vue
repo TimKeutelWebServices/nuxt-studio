@@ -12,9 +12,10 @@ const props = defineProps({
   },
 })
 
-const { ui, gitProvider } = useStudio()
+const { ui, context, gitProvider } = useStudio()
 
 const diffEditorRef = ref<HTMLDivElement>()
+const isIgnoring = ref(false)
 
 const conflict = computed<ContentConflict>(() => props.draftItem.conflict!)
 const repositoryInfo = computed(() => gitProvider.api.getRepositoryInfo())
@@ -33,6 +34,21 @@ const language = computed(() => {
       return 'plaintext'
   }
 })
+
+/**
+ * Drop the website version of this file and carry on from what is on the Git
+ * remote. Saves the round trip of "deploy, then reload" every time the site
+ * lags behind the repository.
+ */
+async function ignoreWebsiteVersion() {
+  isIgnoring.value = true
+  try {
+    await context.activeTree.value.draft.resolveConflict(props.draftItem.fsPath)
+  }
+  finally {
+    isIgnoring.value = false
+  }
+}
 
 useMonacoDiff(diffEditorRef, {
   original: conflict.value?.remoteContent || '',
@@ -119,6 +135,20 @@ useMonacoDiff(diffEditorRef, {
           <p class="text-muted text-xs mb-2">
             {{ $t('studio.conflict.description', { providerName: gitProvider.name }) }}
           </p>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <UButton
+              :label="$t('studio.conflict.ignoreAction')"
+              :loading="isIgnoring"
+              icon="i-lucide-arrow-right"
+              color="warning"
+              size="xs"
+              @click="ignoreWebsiteVersion"
+            />
+            <span class="text-muted text-xs">
+              {{ $t('studio.conflict.ignoreHint', { providerName: gitProvider.name }) }}
+            </span>
+          </div>
         </div>
       </div>
     </div>

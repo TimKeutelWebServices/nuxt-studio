@@ -79,6 +79,8 @@
       "branch": "Gałąź",
       "file": "Plik",
       "description": "Treść na {providerName} różni się od wersji Twojej strony. Upewnij się, że najnowsze zmiany są wdrożone i odśwież stronę.",
+      "ignoreAction": "Odrzuć i kontynuuj",
+      "ignoreHint": "Odrzuca wersję tego pliku ze strony i kontynuuje pracę na treści z {providerName}.",
       "websiteVersion": "Strona"
     },
     "nav": {

@@ -79,6 +79,8 @@
       "branch": "Vetva",
       "file": "Súbor",
       "description": "Obsah na {providerName} sa líši od verzie vašej webovej stránky. Uistite sa, že vaše najnovšie zmeny sú nasadené, a obnovte stránku.",
+      "ignoreAction": "Zahodiť a pokračovať",
+      "ignoreHint": "Zahodí verziu tohto súboru z webu a pokračuje s obsahom z {providerName}.",
       "websiteVersion": "Webová stránka"
     },
     "nav": {

@@ -247,5 +247,6 @@ export const useDraftMedias = createSharedComposable((host: StudioHost, gitProvi
     listAsRawFiles,
     getStatus,
     applyFormatting: () => {},
+    resolveConflict: () => {},
   }
 })

@@ -79,6 +79,8 @@
       "branch": "Branch",
       "file": "Bestand",
       "description": "De inhoud op {providerName} verschilt van je websiteversie. Zorg dat je laatste wijzigingen zijn gedeployed en ververs de pagina.",
+      "ignoreAction": "Negeren en doorgaan",
+      "ignoreHint": "Verwijdert de websiteversie van dit bestand en gaat verder met de inhoud van {providerName}.",
       "websiteVersion": "Website"
     },
     "nav": {

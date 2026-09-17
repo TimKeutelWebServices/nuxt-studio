@@ -115,6 +115,48 @@ export const useDraftDocuments = createSharedComposable((host: StudioHost, gitPr
   }
 
   /**
+   * Drop the website version of a conflicted file and continue from the content
+   * that currently sits on the Git remote.
+   *
+   * The conflict banner fires when the deployed site is behind the repository —
+   * most often because the last commit has not been redeployed yet. Waiting for
+   * a deployment is not an option for someone who just wants to keep editing,
+   * so this takes the remote content as the new baseline: it becomes both
+   * `original` and `modified`, the draft goes back to Pristine and the conflict
+   * is cleared.
+   *
+   * `conflictIgnored` keeps the (otherwise Pristine) draft in IndexedDB, so the
+   * banner does not reappear on the next reload — the database dump would
+   * otherwise hand us the stale website version all over again.
+   */
+  async function resolveConflict(fsPath: string): Promise<DraftItem<DatabaseItem> | undefined> {
+    const existingItem = list.value.find(item => item.fsPath === fsPath) as DraftItem<DatabaseItem> | undefined
+    if (!existingItem?.conflict) return undefined
+
+    const baseDocument = (existingItem.original || existingItem.modified) as DatabaseItem
+    const remoteDocument = await host.document.generate.documentFromContent(baseDocument.id, existingItem.conflict.remoteContent)
+    const document = {
+      ...host.document.utils.pickReservedKeys(baseDocument),
+      ...remoteDocument,
+    } as DatabaseItem
+
+    existingItem.original = document
+    existingItem.modified = document
+    existingItem.status = DraftStatus.Pristine
+    existingItem.formattingApplied = false
+    existingItem.conflictIgnored = true
+    existingItem.conflict = undefined
+
+    await hostDb.upsert(fsPath, document)
+    await storage.setItem(fsPath, existingItem)
+    list.value = list.value.map(item => item.fsPath === fsPath ? existingItem : item)
+
+    await hooks.callHook('studio:draft:document:updated', { caller: 'useDraftDocuments.resolveConflict' })
+
+    return existingItem
+  }
+
+  /**
    * Mark a draft as "user explicitly accepted comark's canonical formatting."
    * Flips the status to `Updated` so the canonical render flows through the
    * normal review → publish path even when `modified` and `original` are
@@ -167,6 +209,7 @@ export const useDraftDocuments = createSharedComposable((host: StudioHost, gitPr
     create,
     update,
     applyFormatting,
+    resolveConflict,
     remove,
     revert,
     revertAll,

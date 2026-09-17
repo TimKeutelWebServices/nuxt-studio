@@ -79,6 +79,8 @@
       "branch": "分支",
       "file": "文件",
       "description": "{providerName} 上的内容与您的网站版本不同。请确保您的最新更改已部署并刷新页面。",
+      "ignoreAction": "放弃并继续编辑",
+      "ignoreHint": "放弃该文件的网站版本，使用 {providerName} 上的内容继续编辑。",
       "websiteVersion": "网站"
     },
     "nav": {

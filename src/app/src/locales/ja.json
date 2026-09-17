@@ -79,6 +79,8 @@
       "branch": "ブランチ",
       "file": "ファイル",
       "description": "{providerName} 上のコンテンツが現在のウェブサイト上のものと異なります。最新の変更がデプロイされていることを確認し、ページをリロードしてください。",
+      "ignoreAction": "破棄して編集を続ける",
+      "ignoreHint": "このファイルのウェブサイト版を破棄し、{providerName} の内容で編集を続けます。",
       "websiteVersion": "ウェブサイト"
     },
     "nav": {

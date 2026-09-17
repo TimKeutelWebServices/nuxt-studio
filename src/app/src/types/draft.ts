@@ -36,6 +36,16 @@ export interface DraftItem<T = DatabaseItem | MediaItem> {
    */
   conflict?: ContentConflict
   /**
+   * Marks the draft as "the user chose to drop the website version of this file
+   * and continue from the content currently on the Git remote."
+   *
+   * Set by `useDraftDocuments.resolveConflict(fsPath)`. It keeps an otherwise
+   * Pristine draft in IndexedDB so the conflict banner does not come back on
+   * the next reload, where the database dump would hand us the stale website
+   * version again.
+   */
+  conflictIgnored?: boolean
+  /**
    * Marks the draft as "the user explicitly accepted the comark
    * formatting for this file." Even if there is no manual updates from the editor.
    *
