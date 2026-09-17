@@ -364,6 +364,7 @@
       "resolution": "Резолюция",
       "searchPlaceholder": "Търсене по пълен път",
       "confirm": "Потвърди",
+      "selectedCount": "Избрани: {count}",
       "cancelSelection": "Отказ"
     },
     "form": {
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Търсене на изображения...",
         "noImagesFound": "Не са намерени изображения",
         "noImagesAvailable": "Няма налични изображения",
-        "imageCount": "{count} от {total} изображение | {count} от {total} изображения"
+        "imageCount": "{count} от {total} изображение | {count} от {total} изображения",
+        "addImages": "Добавяне на изображения",
+        "removeImage": "Премахване на изображението",
+        "moveImageBackward": "Преместване на изображението назад",
+        "moveImageForward": "Преместване на изображението напред"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

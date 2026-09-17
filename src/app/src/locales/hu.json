@@ -363,6 +363,7 @@
       "fileSize": "Fájlméret",
       "resolution": "Felbontás",
       "confirm": "Megerősítés",
+      "selectedCount": "Kiválasztva: {count}",
       "searchPlaceholder": "Keresés teljes útvonal szerint",
       "cancelSelection": "Mégse"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Képek keresése...",
         "noImagesFound": "Nem található kép",
         "noImagesAvailable": "Nincs elérhető kép",
-        "imageCount": "{count} / {total} kép | {count} / {total} kép"
+        "imageCount": "{count} / {total} kép | {count} / {total} kép",
+        "addImages": "Képek hozzáadása",
+        "removeImage": "Kép eltávolítása",
+        "moveImageBackward": "Kép hátrébb helyezése",
+        "moveImageForward": "Kép előrébb helyezése"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

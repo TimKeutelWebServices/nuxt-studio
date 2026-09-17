@@ -364,6 +364,7 @@
       "resolution": "রেজোলিউশন",
       "searchPlaceholder": "সম্পূর্ণ পাথ দিয়ে সার্চ করুন",
       "confirm": "নিশ্চিত করুন",
+      "selectedCount": "নির্বাচিত: {count}",
       "cancelSelection": "বাতিল"
     },
     "form": {
@@ -385,7 +386,11 @@
         "searchPlaceholder": "ইমেজ সার্চ করুন...",
         "noImagesFound": "কোনো ইমেজ পাওয়া যায়নি",
         "noImagesAvailable": "কোনো ইমেজ নেই",
-        "imageCount": "{total}টির মধ্যে {count}টি ইমেজ | {total}টির মধ্যে {count}টি ইমেজ"
+        "imageCount": "{total}টির মধ্যে {count}টি ইমেজ | {total}টির মধ্যে {count}টি ইমেজ",
+        "addImages": "ছবি যোগ করুন",
+        "removeImage": "ছবি মুছুন",
+        "moveImageBackward": "ছবি পিছনে নিন",
+        "moveImageForward": "ছবি সামনে নিন"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

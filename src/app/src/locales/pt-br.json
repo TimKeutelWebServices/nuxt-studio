@@ -363,6 +363,7 @@
       "fileSize": "Tamanho do arquivo",
       "resolution": "Resolução",
       "confirm": "Confirmar",
+      "selectedCount": "Selecionados: {count}",
       "searchPlaceholder": "Pesquisar por caminho completo",
       "cancelSelection": "Cancelar"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Pesquisar imagens...",
         "noImagesFound": "Nenhuma imagem encontrada",
         "noImagesAvailable": "Nenhuma imagem disponível",
-        "imageCount": "{count} de {total} imagem | {count} de {total} imagens"
+        "imageCount": "{count} de {total} imagem | {count} de {total} imagens",
+        "addImages": "Adicionar imagens",
+        "removeImage": "Remover imagem",
+        "moveImageBackward": "Mover imagem para trás",
+        "moveImageForward": "Mover imagem para frente"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

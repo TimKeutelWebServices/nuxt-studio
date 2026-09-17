@@ -364,6 +364,7 @@
       "resolution": "解析度",
       "searchPlaceholder": "依完整路徑搜尋",
       "confirm": "確認",
+      "selectedCount": "已選擇：{count}",
       "cancelSelection": "取消"
     },
     "form": {
@@ -385,7 +386,11 @@
         "searchPlaceholder": "搜尋圖片...",
         "noImagesFound": "找不到圖片",
         "noImagesAvailable": "沒有可用的圖片",
-        "imageCount": "{total} 張圖片中的 {count} 張 | {total} 張圖片中的 {count} 張 "
+        "imageCount": "{total} 張圖片中的 {count} 張 | {total} 張圖片中的 {count} 張 ",
+        "addImages": "新增圖片",
+        "removeImage": "移除圖片",
+        "moveImageBackward": "將圖片往後移",
+        "moveImageForward": "將圖片往前移"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

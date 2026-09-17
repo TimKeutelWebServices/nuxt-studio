@@ -364,6 +364,7 @@
       "resolution": "وضوح",
       "searchPlaceholder": "جستجو بر اساس مسیر کامل",
       "confirm": "تأیید",
+      "selectedCount": "انتخاب‌شده: {count}",
       "cancelSelection": "لغو"
     },
     "form": {
@@ -385,7 +386,11 @@
         "searchPlaceholder": "جستجوی تصاویر...",
         "noImagesFound": "تصویری یافت نشد",
         "noImagesAvailable": "تصویری در دسترس نیست",
-        "imageCount": "{count} از {total} تصویر"
+        "imageCount": "{count} از {total} تصویر",
+        "addImages": "افزودن تصاویر",
+        "removeImage": "حذف تصویر",
+        "moveImageBackward": "انتقال تصویر به عقب",
+        "moveImageForward": "انتقال تصویر به جلو"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

@@ -364,6 +364,7 @@
       "resolution": "Rozlišení",
       "searchPlaceholder": "Hledat podle celé cesty",
       "confirm": "Potvrdit",
+      "selectedCount": "Vybráno: {count}",
       "cancelSelection": "Zrušit"
     },
     "form": {
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Hledat obrázky...",
         "noImagesFound": "Nenalezeny žádné obrázky",
         "noImagesAvailable": "Nejsou dostupné žádné obrázky",
-        "imageCount": "{count} z {total} obrázku | {count} z {total} obrázků | {count} z {total} obrázků"
+        "imageCount": "{count} z {total} obrázku | {count} z {total} obrázků | {count} z {total} obrázků",
+        "addImages": "Přidat obrázky",
+        "removeImage": "Odebrat obrázek",
+        "moveImageBackward": "Přesunout obrázek dozadu",
+        "moveImageForward": "Přesunout obrázek dopředu"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

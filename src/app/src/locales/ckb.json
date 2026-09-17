@@ -364,6 +364,7 @@
       "resolution": "ئەندازە",
       "searchPlaceholder": "گەڕان بە ڕێڕەوی تەواو",
       "confirm": "دڵنیابوون",
+      "selectedCount": "هەڵبژێردراو: {count}",
       "cancelSelection": "پاشگەزبوونەوە"
     },
     "form": {
@@ -385,7 +386,11 @@
         "searchPlaceholder": "گەڕان بۆ وێنەکان...",
         "noImagesFound": "هیچ وێنەیەک نەدۆزرایەوە",
         "noImagesAvailable": "هیچ وێنەیەک بەردەست نییە",
-        "imageCount": "{count} لە {total} وێنە | {count} لە {total} وێنە"
+        "imageCount": "{count} لە {total} وێنە | {count} لە {total} وێنە",
+        "addImages": "زیادکردنی وێنە",
+        "removeImage": "سڕینەوەی وێنە",
+        "moveImageBackward": "بردنی وێنە بۆ دواوە",
+        "moveImageForward": "بردنی وێنە بۆ پێشەوە"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

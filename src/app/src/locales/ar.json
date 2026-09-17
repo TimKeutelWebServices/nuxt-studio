@@ -364,6 +364,7 @@
       "resolution": "الدقة",
       "searchPlaceholder": "البحث بالمسار الكامل",
       "confirm": "تأكيد",
+      "selectedCount": "المحدد: {count}",
       "cancelSelection": "إلغاء"
     },
     "form": {
@@ -385,7 +386,11 @@
         "searchPlaceholder": "بحث عن الصور...",
         "noImagesFound": "لم يتم العثور على صور",
         "noImagesAvailable": "لا توجد صور متاحة",
-        "imageCount": "{count} من {total} صورة | {count} من {total} صور"
+        "imageCount": "{count} من {total} صورة | {count} من {total} صور",
+        "addImages": "إضافة صور",
+        "removeImage": "إزالة الصورة",
+        "moveImageBackward": "تحريك الصورة إلى الخلف",
+        "moveImageForward": "تحريك الصورة إلى الأمام"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

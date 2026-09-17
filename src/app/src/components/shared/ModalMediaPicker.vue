@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useLocalStorage } from '@vueuse/core'
 import { useStudio } from '../../composables/useStudio'
 import { isImageFile, isVideoFile } from '../../utils/file'
 import { filterDirectories, findDirectoryItem, findItemFromFsPath } from '../../utils/tree'
@@ -10,6 +11,9 @@ import ImagePreview from './media-picker/ImagePreview.vue'
 import VideoPreview from './media-picker/VideoPreview.vue'
 
 const ITEMS_PER_PAGE = 12
+
+/** `''` stands for "all libraries" — no folder filter. */
+const ALL_LIBRARIES = ''
 
 const { mediaTree, context } = useStudio()
 const { t } = useI18n()
@@ -24,17 +28,32 @@ const props = withDefaults(defineProps<{
    * already a text input for an external URL.
    */
   actions?: boolean
-}>(), { actions: true })
+  /**
+   * Let the user pick several medias before confirming. Off by default: a
+   * single-value field selects on click, which is one interaction instead of
+   * two. Consumers that only hold one value still receive an array and use the
+   * first entry.
+   */
+  multiple?: boolean
+}>(), { actions: true, multiple: false })
 
 const emit = defineEmits<{
-  select: [image: TreeItem | null]
+  /** The picked medias, or `null` for "use an external URL". */
+  select: [medias: TreeItem[] | null]
   cancel: []
 }>()
 
 const searchRef = useTemplateRef<{ $el: HTMLElement }>('searchInput')
 const page = ref(1)
 const search = ref('')
-const selectedFolderFsPath = ref<string | null>(null)
+/**
+ * The folder outlives the modal: reopening the picker lands back where the user
+ * left off instead of on "all libraries", which meant clicking down the same
+ * folders again on every insert.
+ */
+const selectedFolderFsPath = useLocalStorage('studio-media-picker-folder', ALL_LIBRARIES)
+const expandedFolders = useLocalStorage<string[]>('studio-media-picker-expanded', [])
+const selection = ref<TreeItem[]>([])
 
 watch([search, selectedFolderFsPath], async ([newSearch], [prevSearch]) => {
   page.value = 1
@@ -46,14 +65,26 @@ watch([search, selectedFolderFsPath], async ([newSearch], [prevSearch]) => {
 
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
-    selectedFolderFsPath.value = null
+    search.value = ''
+    page.value = 1
+    selection.value = []
+    // The stored folder may sit several levels deep — unfold the way down to it
+    // so the tree shows where the listed medias come from.
+    expandedFolders.value = [...new Set([...expandedFolders.value, ...ancestorFsPaths(selectedFolderFsPath.value)])]
   }
-})
+}, { immediate: true })
 
 const folderTreeItems = computed<TreeItem[]>(() => [filterDirectories(mediaTree.rootItem.value)])
 watch(folderTreeItems, (items) => {
+  // The media tree arrives asynchronously: an empty one says nothing about the
+  // stored folder, and dropping it there would defeat the whole point of
+  // remembering it.
+  if (!items[0]?.children?.length) {
+    return
+  }
+
   if (selectedFolderFsPath.value && !findItemFromFsPath(items, selectedFolderFsPath.value)) {
-    selectedFolderFsPath.value = null
+    selectedFolderFsPath.value = ALL_LIBRARIES
   }
 }, { immediate: true })
 
@@ -148,6 +179,8 @@ watch(totalPages, (total) => {
   }
 })
 
+const selectedFsPaths = computed(() => new Set(selection.value.map(media => media.fsPath)))
+
 const handleUpload = async () => {
   await context.switchFeature(StudioFeature.Media)
   emit('cancel')
@@ -158,7 +191,45 @@ const handleUseExternal = () => {
 }
 
 const handleShowAllMedia = () => {
-  selectedFolderFsPath.value = null
+  selectedFolderFsPath.value = ALL_LIBRARIES
+}
+
+const handleMediaClick = (media: TreeItem) => {
+  if (!props.multiple) {
+    emit('select', [media])
+    return
+  }
+
+  toggleMedia(media)
+}
+
+const handleConfirm = () => {
+  if (!selection.value.length) {
+    return
+  }
+
+  emit('select', [...selection.value])
+}
+
+/** Selection order is kept: a single-value consumer uses the first pick. */
+function toggleMedia(media: TreeItem) {
+  selection.value = selectedFsPaths.value.has(media.fsPath)
+    ? selection.value.filter(item => item.fsPath !== media.fsPath)
+    : [...selection.value, media]
+}
+
+function selectionIndex(media: TreeItem) {
+  return selection.value.findIndex(item => item.fsPath === media.fsPath)
+}
+
+/** `images/arctic/detail` → `['/', 'images', 'images/arctic', 'images/arctic/detail']`. */
+function ancestorFsPaths(fsPath: string): string[] {
+  const segments = fsPath.split('/').filter(Boolean)
+
+  return [
+    mediaTree.rootItem.value.fsPath,
+    ...segments.map((_, index) => segments.slice(0, index + 1).join('/')),
+  ]
 }
 
 function isValidFileType(item: TreeItem) {
@@ -191,7 +262,7 @@ function isValidFileType(item: TreeItem) {
           :placeholder="t('studio.mediaPicker.searchPlaceholder')"
           autofocus
           icon="i-lucide-search"
-          class="w-full max-w-sm"
+          class="w-full max-w-sm shrink-0"
         />
 
         <div
@@ -209,7 +280,7 @@ function isValidFileType(item: TreeItem) {
 
         <div
           v-else
-          class="grid min-h-0 flex-1 lg:grid-cols-[200px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
+          class="grid min-h-0 flex-1 overflow-y-auto lg:overflow-hidden lg:grid-cols-[200px_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]"
         >
           <!-- Left header -->
           <div class="flex items-center justify-between gap-2 border-r border-default pr-4">
@@ -249,9 +320,10 @@ function isValidFileType(item: TreeItem) {
           </div>
 
           <!-- Left content: tree -->
-          <div class="overflow-y-auto border-r border-default pt-2 pr-4">
+          <div class="min-h-0 overflow-y-auto border-r border-default pt-2 pr-4">
             <UTree
               v-model="selectedFolderTreeItem"
+              v-model:expanded="expandedFolders"
               :items="folderTreeItems"
               :get-key="(item: TreeItem) => item.fsPath"
               label-key="name"
@@ -281,34 +353,56 @@ function isValidFileType(item: TreeItem) {
               </p>
             </div>
 
+            <!--
+              `overflow-y-auto` is what keeps a full page of thumbnails inside
+              this column: without it the grid grew past the modal body and drew
+              over the pagination buttons underneath.
+            -->
             <div
               v-else
-              class="flex min-h-0 flex-1 flex-col gap-6"
+              class="grid min-h-0 flex-1 content-start overflow-y-auto grid-cols-3 gap-3 pb-1 sm:grid-cols-4 xl:grid-cols-5"
             >
-              <div class="grid flex-1 content-start grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5">
-                <UTooltip
-                  v-for="media in paginatedMediaFiles"
-                  :key="media.fsPath"
-                  :text="media.fsPath"
-                  :delay-duration="0"
-                  arrow
+              <UTooltip
+                v-for="media in paginatedMediaFiles"
+                :key="media.fsPath"
+                :text="media.fsPath"
+                :delay-duration="0"
+                arrow
+              >
+                <button
+                  type="button"
+                  class="group relative aspect-square w-full cursor-pointer rounded-lg"
+                  :class="selectedFsPaths.has(media.fsPath) && 'ring-2 ring-primary'"
+                  :aria-pressed="multiple ? selectedFsPaths.has(media.fsPath) : undefined"
+                  @click="handleMediaClick(media)"
                 >
-                  <button
-                    type="button"
-                    class="group relative aspect-square cursor-pointer rounded-lg"
-                    @click="emit('select', media)"
+                  <ImagePreview
+                    v-if="type === 'image'"
+                    :media="media"
+                  />
+                  <VideoPreview
+                    v-else-if="type === 'video'"
+                    :media="media"
+                  />
+
+                  <span
+                    v-if="multiple"
+                    class="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full text-[10px] font-semibold transition-colors"
+                    :class="selectedFsPaths.has(media.fsPath)
+                      ? 'bg-primary text-inverted'
+                      : 'bg-default/80 text-muted opacity-0 group-hover:opacity-100'"
                   >
-                    <ImagePreview
-                      v-if="type === 'image'"
-                      :media="media"
+                    <template v-if="selectedFsPaths.has(media.fsPath)">
+                      {{ selectionIndex(media) + 1 }}
+                    </template>
+                    <UIcon
+                      v-else
+                      name="i-lucide-plus"
+                      class="size-3"
                     />
-                    <VideoPreview
-                      v-else-if="type === 'video'"
-                      :media="media"
-                    />
-                  </button>
-                </UTooltip>
-              </div>
+                  </span>
+                </button>
+              </UTooltip>
             </div>
           </div>
         </div>
@@ -320,31 +414,52 @@ function isValidFileType(item: TreeItem) {
           :sibling-count="1"
           size="xs"
           show-edges
-          class="ml-auto"
+          class="ml-auto shrink-0"
         />
       </div>
     </template>
 
     <template
-      v-if="actions"
+      v-if="actions || multiple"
       #footer
     >
-      <div class="flex gap-2 ml-auto">
-        <UButton
-          variant="solid"
-          icon="i-lucide-upload"
-          @click="handleUpload"
+      <div class="flex w-full items-center gap-2">
+        <p
+          v-if="multiple"
+          class="text-xs text-muted"
         >
-          {{ t(`studio.mediaPicker.${type}.upload`) }}
-        </UButton>
+          {{ t('studio.mediaPicker.selectedCount', { count: selection.length }) }}
+        </p>
 
-        <UButton
-          variant="outline"
-          icon="i-lucide-link"
-          @click="handleUseExternal"
-        >
-          {{ t(`studio.mediaPicker.${type}.useExternal`) }}
-        </UButton>
+        <div class="flex gap-2 ml-auto">
+          <template v-if="actions">
+            <UButton
+              variant="solid"
+              icon="i-lucide-upload"
+              @click="handleUpload"
+            >
+              {{ t(`studio.mediaPicker.${type}.upload`) }}
+            </UButton>
+
+            <UButton
+              variant="outline"
+              icon="i-lucide-link"
+              @click="handleUseExternal"
+            >
+              {{ t(`studio.mediaPicker.${type}.useExternal`) }}
+            </UButton>
+          </template>
+
+          <UButton
+            v-if="multiple"
+            variant="solid"
+            icon="i-lucide-check"
+            :disabled="selection.length === 0"
+            @click="handleConfirm"
+          >
+            {{ t('studio.mediaPicker.confirm') }}
+          </UButton>
+        </div>
       </div>
     </template>
   </UModal>

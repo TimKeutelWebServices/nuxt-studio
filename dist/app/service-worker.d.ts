@@ -3,40 +3,6 @@ export declare const serviceWorker: () => string;
 export { }
 
 
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
-        aiTransform: {
-            transformSelection: (mode: string, transformFn: () => Promise<string>) => ReturnType;
-            acceptTransform: () => ReturnType;
-            declineTransform: () => ReturnType;
-        };
-    }
-}
-
-
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
-        completion: {
-            /**
-             * Trigger AI completion manually
-             */
-            triggerCompletion: () => ReturnType;
-            /**
-             * Accept the current completion
-             */
-            acceptCompletion: () => ReturnType;
-            /**
-             * Dismiss the current completion
-             */
-            dismissCompletion: () => ReturnType;
-        };
-    }
-    interface Storage {
-        aiCompletion: CompletionStorage;
-    }
-}
-
-
 declare module '@tiptap/vue-3' {
     interface Commands<ReturnType> {
         videoPicker: {
@@ -48,8 +14,19 @@ declare module '@tiptap/vue-3' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        Element: {
-            setElement: (tag: string, slot?: string) => ReturnType;
+        Binding: {
+            /**
+             * Insert a binding node
+             */
+            setBinding: (attrs: BindingAttrs) => ReturnType;
+            /**
+             * Update the current binding node attributes
+             */
+            updateBinding: (attrs: BindingAttrs) => ReturnType;
+            /**
+             * Remove current binding node
+             */
+            unsetBinding: () => ReturnType;
         };
     }
 }
@@ -59,6 +36,15 @@ declare module '@tiptap/core' {
     interface Commands<ReturnType> {
         callout: {
             setCallout: (tag: string, slot?: string) => ReturnType;
+        };
+    }
+}
+
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
+        Element: {
+            setElement: (tag: string, slot?: string) => ReturnType;
         };
     }
 }
@@ -132,19 +118,33 @@ declare module '@tiptap/core' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        Binding: {
-            /**
-             * Insert a binding node
-             */
-            setBinding: (attrs: BindingAttrs) => ReturnType;
-            /**
-             * Update the current binding node attributes
-             */
-            updateBinding: (attrs: BindingAttrs) => ReturnType;
-            /**
-             * Remove current binding node
-             */
-            unsetBinding: () => ReturnType;
+        aiTransform: {
+            transformSelection: (mode: string, transformFn: () => Promise<string>) => ReturnType;
+            acceptTransform: () => ReturnType;
+            declineTransform: () => ReturnType;
         };
+    }
+}
+
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
+        completion: {
+            /**
+             * Trigger AI completion manually
+             */
+            triggerCompletion: () => ReturnType;
+            /**
+             * Accept the current completion
+             */
+            acceptCompletion: () => ReturnType;
+            /**
+             * Dismiss the current completion
+             */
+            dismissCompletion: () => ReturnType;
+        };
+    }
+    interface Storage {
+        aiCompletion: CompletionStorage;
     }
 }

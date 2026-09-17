@@ -363,6 +363,7 @@
       "fileSize": "文件大小",
       "resolution": "分辨率",
       "confirm": "确认",
+      "selectedCount": "已选择：{count}",
       "searchPlaceholder": "按完整路径搜索",
       "cancelSelection": "取消"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "搜索图片...",
         "noImagesFound": "未找到图片",
         "noImagesAvailable": "没有可用的图片",
-        "imageCount": "{total}张图片中的{count}张"
+        "imageCount": "{total}张图片中的{count}张",
+        "addImages": "添加图片",
+        "removeImage": "移除图片",
+        "moveImageBackward": "将图片向后移动",
+        "moveImageForward": "将图片向前移动"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

@@ -8,7 +8,9 @@ const props = defineProps<NodeViewProps>()
 
 const isOpen = ref(true)
 
-const handleVideoSelect = (video: TreeItem | null) => {
+const handleVideoSelect = (videos: TreeItem[] | null) => {
+  // A node holds one video, so a multi-selection keeps its first entry.
+  const video = videos?.[0]
   const pos = props.getPos()
 
   if (typeof pos === 'number') {

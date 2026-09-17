@@ -45,3 +45,34 @@ export function getMediaFetchUrl(path: string, isImage: boolean): string {
   const normalized = path.startsWith('/') ? path : `/${path}`
   return isImage ? getMediaFullUrl(normalized) : normalized
 }
+
+/**
+ * Field names that hold a media path by convention.
+ *
+ * Plain string fields and string arrays carry no schema hint about their
+ * content, so the form falls back to the field name to decide whether to offer
+ * the media picker.
+ */
+export const MEDIA_FIELD_KEYWORDS = [
+  'image',
+  'img',
+  'src',
+  'cover',
+  'thumbnail',
+  'avatar',
+  'photo',
+  'picture',
+  'banner',
+  'logo',
+  'poster',
+  'gallery',
+]
+
+/** True when any of the given names looks like a media field. */
+export function isMediaFieldName(...names: (string | undefined)[]): boolean {
+  return names.some((name) => {
+    const lowercased = name?.toLowerCase()
+
+    return lowercased ? MEDIA_FIELD_KEYWORDS.some(keyword => lowercased.includes(keyword)) : false
+  })
+}
