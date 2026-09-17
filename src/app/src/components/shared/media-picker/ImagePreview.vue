@@ -31,7 +31,7 @@ function handleImageLoad(event: Event) {
   <div
     :class="[
       'relative overflow-hidden rounded-lg border border-default bg-elevated transition-all',
-      !fullSize && 'hover:border-muted hover:ring-1 hover:ring-muted',
+      !fullSize && 'size-full hover:border-muted hover:ring-1 hover:ring-muted',
     ]"
   >
     <img
@@ -41,14 +41,19 @@ function handleImageLoad(event: Event) {
       class="object-contain w-full max-h-96"
       @load="handleImageLoad"
     >
+    <!--
+      `constrained`, not `fixed`: a fixed layout writes an inline 200x200 onto
+      the image, which no class can override, so every thumbnail grew past its
+      grid cell and the grid drew over whatever sat below it.
+    -->
     <Image
       v-else
       :src="imageSrc"
       width="200"
       height="200"
-      layout="fixed"
+      layout="constrained"
       :alt="media.name"
-      class="object-cover aspect-square"
+      class="size-full object-cover aspect-square"
     />
   </div>
 </template>

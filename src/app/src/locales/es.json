@@ -364,6 +364,7 @@
       "resolution": "Resolución",
       "searchPlaceholder": "Buscar por ruta completa",
       "confirm": "Confirmar",
+      "selectedCount": "Seleccionados: {count}",
       "cancelSelection": "Cancelar"
     },
     "form": {
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Buscar imágenes...",
         "noImagesFound": "No se encontraron imágenes",
         "noImagesAvailable": "No hay imágenes disponibles",
-        "imageCount": "{count} de {total} imagen | {count} de {total} imágenes"
+        "imageCount": "{count} de {total} imagen | {count} de {total} imágenes",
+        "addImages": "Añadir imágenes",
+        "removeImage": "Eliminar imagen",
+        "moveImageBackward": "Mover la imagen hacia atrás",
+        "moveImageForward": "Mover la imagen hacia adelante"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

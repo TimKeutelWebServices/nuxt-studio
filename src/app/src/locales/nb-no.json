@@ -363,6 +363,7 @@
       "fileSize": "Filstørrelse",
       "resolution": "Oppløsning",
       "confirm": "Bekreft",
+      "selectedCount": "Valgt: {count}",
       "searchPlaceholder": "Søk etter fullstendig sti",
       "cancelSelection": "Avbryt"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Søk etter bilder...",
         "noImagesFound": "Ingen bilder funnet",
         "noImagesAvailable": "Ingen bilder tilgjengelig",
-        "imageCount": "{count} av {total} bilde | {count} av {total} bilder"
+        "imageCount": "{count} av {total} bilde | {count} av {total} bilder",
+        "addImages": "Legg til bilder",
+        "removeImage": "Fjern bilde",
+        "moveImageBackward": "Flytt bildet bakover",
+        "moveImageForward": "Flytt bildet fremover"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

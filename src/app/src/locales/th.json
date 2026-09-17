@@ -363,6 +363,7 @@
       "fileSize": "ขนาดไฟล์",
       "resolution": "ความละเอียด",
       "confirm": "ยืนยัน",
+      "selectedCount": "เลือกแล้ว: {count}",
       "searchPlaceholder": "ค้นหาด้วยพาธเต็ม",
       "cancelSelection": "ยกเลิก"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "ค้นหารูป...",
         "noImagesFound": "ไม่พบรูป",
         "noImagesAvailable": "ไม่มีรูป",
-        "imageCount": "{count}/{total} รูป | {count}/{total} รูป"
+        "imageCount": "{count}/{total} รูป | {count}/{total} รูป",
+        "addImages": "เพิ่มรูปภาพ",
+        "removeImage": "ลบรูปภาพ",
+        "moveImageBackward": "ย้ายรูปภาพไปด้านหลัง",
+        "moveImageForward": "ย้ายรูปภาพไปด้านหน้า"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

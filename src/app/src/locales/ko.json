@@ -363,6 +363,7 @@
       "fileSize": "파일 크기",
       "resolution": "해상도",
       "confirm": "확인",
+      "selectedCount": "선택됨: {count}",
       "searchPlaceholder": "전체 경로로 검색",
       "cancelSelection": "취소"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "이미지 검색...",
         "noImagesFound": "이미지를 찾을 수 없습니다",
         "noImagesAvailable": "사용 가능한 이미지가 없습니다",
-        "imageCount": "{total}개 중 {count}개 이미지 | {total}개 중 {count}개 이미지"
+        "imageCount": "{total}개 중 {count}개 이미지 | {total}개 중 {count}개 이미지",
+        "addImages": "이미지 추가",
+        "removeImage": "이미지 제거",
+        "moveImageBackward": "이미지를 뒤로 이동",
+        "moveImageForward": "이미지를 앞으로 이동"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

@@ -363,6 +363,7 @@
       "fileSize": "Bestandsgrootte",
       "resolution": "Resolutie",
       "confirm": "Bevestigen",
+      "selectedCount": "Geselecteerd: {count}",
       "searchPlaceholder": "Zoeken op volledig pad",
       "cancelSelection": "Annuleren"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Afbeeldingen zoeken...",
         "noImagesFound": "Geen afbeeldingen gevonden",
         "noImagesAvailable": "Geen afbeeldingen beschikbaar",
-        "imageCount": "{count} van {total} afbeelding | {count} van {total} afbeeldingen"
+        "imageCount": "{count} van {total} afbeelding | {count} van {total} afbeeldingen",
+        "addImages": "Afbeeldingen toevoegen",
+        "removeImage": "Afbeelding verwijderen",
+        "moveImageBackward": "Afbeelding naar achteren verplaatsen",
+        "moveImageForward": "Afbeelding naar voren verplaatsen"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

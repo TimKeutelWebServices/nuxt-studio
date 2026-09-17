@@ -363,6 +363,7 @@
       "fileSize": "Размер файла",
       "resolution": "Разрешение",
       "confirm": "Подтвердить",
+      "selectedCount": "Выбрано: {count}",
       "searchPlaceholder": "Поиск по полному пути",
       "cancelSelection": "Отмена"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Поиск изображений...",
         "noImagesFound": "Изображения не найдены",
         "noImagesAvailable": "Изображения недоступны",
-        "imageCount": "{count} из {total} изображения | {count} из {total} изображений | {count} из {total} изображений"
+        "imageCount": "{count} из {total} изображения | {count} из {total} изображений | {count} из {total} изображений",
+        "addImages": "Добавить изображения",
+        "removeImage": "Удалить изображение",
+        "moveImageBackward": "Переместить изображение назад",
+        "moveImageForward": "Переместить изображение вперёд"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

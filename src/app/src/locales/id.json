@@ -363,6 +363,7 @@
       "fileSize": "Ukuran berkas",
       "resolution": "Resolusi",
       "confirm": "Konfirmasi",
+      "selectedCount": "Dipilih: {count}",
       "searchPlaceholder": "Cari berdasarkan path lengkap",
       "cancelSelection": "Batal"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Cari gambar...",
         "noImagesFound": "Gambar tidak ditemukan",
         "noImagesAvailable": "Tidak ada gambar tersedia",
-        "imageCount": "{count} dari {total} gambar | {count} dari {total} gambar"
+        "imageCount": "{count} dari {total} gambar | {count} dari {total} gambar",
+        "addImages": "Tambah gambar",
+        "removeImage": "Hapus gambar",
+        "moveImageBackward": "Pindahkan gambar ke belakang",
+        "moveImageForward": "Pindahkan gambar ke depan"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

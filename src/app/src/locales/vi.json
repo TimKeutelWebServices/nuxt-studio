@@ -363,6 +363,7 @@
       "fileSize": "Kích thước tập tin",
       "resolution": "Độ phân giải",
       "confirm": "Xác nhận",
+      "selectedCount": "Đã chọn: {count}",
       "searchPlaceholder": "Tìm kiếm theo đường dẫn đầy đủ",
       "cancelSelection": "Hủy"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Tìm kiếm hình ảnh...",
         "noImagesFound": "Không tìm thấy hình ảnh",
         "noImagesAvailable": "Không có hình ảnh nào",
-        "imageCount": "{count} trên {total} hình ảnh | {count} trên {total} hình ảnh"
+        "imageCount": "{count} trên {total} hình ảnh | {count} trên {total} hình ảnh",
+        "addImages": "Thêm hình ảnh",
+        "removeImage": "Xóa hình ảnh",
+        "moveImageBackward": "Di chuyển hình ảnh về sau",
+        "moveImageForward": "Di chuyển hình ảnh lên trước"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

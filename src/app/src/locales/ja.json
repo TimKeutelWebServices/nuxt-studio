@@ -363,6 +363,7 @@
       "fileSize": "ファイルサイズ",
       "resolution": "解像度",
       "confirm": "確認",
+      "selectedCount": "選択中: {count}",
       "searchPlaceholder": "フルパスで検索",
       "cancelSelection": "キャンセル"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "画像を検索...",
         "noImagesFound": "画像が見つかりません",
         "noImagesAvailable": "利用可能な画像がありません",
-        "imageCount": "{total}件中{count}件の画像 | {total}件中{count}件の画像"
+        "imageCount": "{total}件中{count}件の画像 | {total}件中{count}件の画像",
+        "addImages": "画像を追加",
+        "removeImage": "画像を削除",
+        "moveImageBackward": "画像を後ろへ移動",
+        "moveImageForward": "画像を前へ移動"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

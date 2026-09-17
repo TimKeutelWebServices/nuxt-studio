@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { FormItem } from '../../../types'
 import { formItemInputLabel } from '../../../utils/form'
+import { isMediaFieldName } from '../../../utils/media'
 import type { PropType } from 'vue'
 import { computed, nextTick, ref } from 'vue'
+import InputMediaArray from './InputMediaArray.vue'
 
 const props = defineProps({
   formItem: {
@@ -21,6 +23,29 @@ const itemsType = computed(() => props.formItem?.type)
 const itemsLabel = computed(() =>
   props.formItem?.title ? formItemInputLabel(props.formItem) : '',
 )
+
+/**
+ * The item form is built as `#<arrayKey>/items`, so the array's own field name
+ * is the first segment — the only hint a string array gives about its content.
+ */
+const arrayFieldKey = computed(() => props.formItem?.id?.split('/')[0]?.replace('#', '') || '')
+
+/**
+ * Image galleries: an array of media paths. Rendered as thumbnails filled from
+ * the media picker instead of the text badges a string array gets, which is
+ * what a single media field already does.
+ */
+const isMediaArray = computed(() => {
+  if (itemsType.value === 'media') {
+    return true
+  }
+
+  if (itemsType.value !== 'string') {
+    return false
+  }
+
+  return isMediaFieldName(arrayFieldKey.value, props.formItem?.key, props.formItem?.title)
+})
 
 const activeIndex = ref<number | null>(null)
 const stringEditingValue = ref('')
@@ -119,8 +144,13 @@ function moveItem(index: number, offset: number) {
 
 <template>
   <div>
+    <!-- Array of medias (gallery) -->
+    <template v-if="isMediaArray">
+      <InputMediaArray v-model="(model as string[])" />
+    </template>
+
     <!-- Array of Objects -->
-    <template v-if="itemsType === 'object'">
+    <template v-else-if="itemsType === 'object'">
       <div class="flex flex-col gap-2 mt-2">
         <Collapsible
           v-for="item in items"
@@ -231,9 +261,9 @@ function moveItem(index: number, offset: number) {
       </p>
     </div>
 
-    <!-- Add button -->
+    <!-- Add button — the gallery has its own add tile -->
     <div
-      v-if="itemsType"
+      v-if="itemsType && !isMediaArray"
       class="flex"
       :class="{ 'justify-end': items.length > 0 }"
     >

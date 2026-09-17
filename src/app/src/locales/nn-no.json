@@ -363,6 +363,7 @@
       "fileSize": "Filstorleik",
       "resolution": "Oppløysing",
       "confirm": "Stadfest",
+      "selectedCount": "Valde: {count}",
       "searchPlaceholder": "Søk etter fullstendig sti",
       "cancelSelection": "Avbryt"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Søk etter bilete...",
         "noImagesFound": "Ingen bilete funne",
         "noImagesAvailable": "Ingen bilete tilgjengelege",
-        "imageCount": "{count} av {total} bilete | {count} av {total} bilete"
+        "imageCount": "{count} av {total} bilete | {count} av {total} bilete",
+        "addImages": "Legg til bilete",
+        "removeImage": "Fjern bilete",
+        "moveImageBackward": "Flytt biletet bakover",
+        "moveImageForward": "Flytt biletet framover"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

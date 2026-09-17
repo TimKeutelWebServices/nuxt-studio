@@ -363,6 +363,7 @@
       "fileSize": "ទំហំឯកសារ",
       "resolution": "គុណភាព",
       "confirm": "បញ្ជាក់",
+      "selectedCount": "បានជ្រើសរើស៖ {count}",
       "searchPlaceholder": "ស្វែងរកតាមផ្លូវពេញ",
       "cancelSelection": "បោះបង់"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "ស្វែងរករូបភាព...",
         "noImagesFound": "រកមិនឃើញរូបភាព",
         "noImagesAvailable": "គ្មានរូបភាព",
-        "imageCount": "{count} នៃ {total} រូបភាព | {count} នៃ {total} រូបភាព"
+        "imageCount": "{count} នៃ {total} រូបភាព | {count} នៃ {total} រូបភាព",
+        "addImages": "បន្ថែមរូបភាព",
+        "removeImage": "លុបរូបភាព",
+        "moveImageBackward": "ផ្លាស់ទីរូបភាពទៅក្រោយ",
+        "moveImageForward": "ផ្លាស់ទីរូបភាពទៅមុខ"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

@@ -363,6 +363,7 @@
       "fileSize": "Розмір файлу",
       "resolution": "Роздільна здатність",
       "confirm": "Підтвердити",
+      "selectedCount": "Вибрано: {count}",
       "searchPlaceholder": "Пошук за повним шляхом",
       "cancelSelection": "Скасувати"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Пошук зображень...",
         "noImagesFound": "Зображень не знайдено",
         "noImagesAvailable": "Немає доступних зображень",
-        "imageCount": "{count} з {total} зображення | {count} з {total} зображень"
+        "imageCount": "{count} з {total} зображення | {count} з {total} зображень",
+        "addImages": "Додати зображення",
+        "removeImage": "Видалити зображення",
+        "moveImageBackward": "Перемістити зображення назад",
+        "moveImageForward": "Перемістити зображення вперед"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

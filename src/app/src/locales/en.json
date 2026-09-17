@@ -368,6 +368,7 @@
       "resolution": "Resolution",
       "searchPlaceholder": "Search by full path",
       "confirm": "Confirm",
+      "selectedCount": "Selected: {count}",
       "cancelSelection": "Cancel"
     },
     "form": {
@@ -391,7 +392,11 @@
         "searchPlaceholder": "Search images...",
         "noImagesFound": "No images found",
         "noImagesAvailable": "No images available",
-        "imageCount": "{count} of {total} image | {count} of {total} images"
+        "imageCount": "{count} of {total} image | {count} of {total} images",
+        "addImages": "Add images",
+        "removeImage": "Remove image",
+        "moveImageBackward": "Move image backward",
+        "moveImageForward": "Move image forward"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

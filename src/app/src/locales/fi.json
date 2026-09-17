@@ -364,6 +364,7 @@
       "resolution": "Resoluutio",
       "searchPlaceholder": "Hae koko polulla",
       "confirm": "Vahvista",
+      "selectedCount": "Valittu: {count}",
       "cancelSelection": "Peru"
     },
     "form": {
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Etsi kuvia...",
         "noImagesFound": "Kuvia ei löytynyt",
         "noImagesAvailable": "Kuvia ei saatavilla",
-        "imageCount": "{count} / {total} kuva | {count} / {total} kuvaa"
+        "imageCount": "{count} / {total} kuva | {count} / {total} kuvaa",
+        "addImages": "Lisää kuvia",
+        "removeImage": "Poista kuva",
+        "moveImageBackward": "Siirrä kuvaa taaksepäin",
+        "moveImageForward": "Siirrä kuvaa eteenpäin"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

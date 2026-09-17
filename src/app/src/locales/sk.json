@@ -363,6 +363,7 @@
       "fileSize": "Veľkosť súboru",
       "resolution": "Rozlíšenie",
       "confirm": "Potvrdiť",
+      "selectedCount": "Vybrané: {count}",
       "searchPlaceholder": "Hľadať podľa celej cesty",
       "cancelSelection": "Zrušiť"
     },
@@ -385,7 +386,11 @@
         "searchPlaceholder": "Hľadať obrázky...",
         "noImagesFound": "Nenašli sa žiadne obrázky",
         "noImagesAvailable": "Žiadne obrázky nie sú k dispozícii",
-        "imageCount": "{count} z {total} obrázka | {count} z {total} obrázkov | {count} z {total} obrázkov"
+        "imageCount": "{count} z {total} obrázka | {count} z {total} obrázkov | {count} z {total} obrázkov",
+        "addImages": "Pridať obrázky",
+        "removeImage": "Odstrániť obrázok",
+        "moveImageBackward": "Presunúť obrázok dozadu",
+        "moveImageForward": "Presunúť obrázok dopredu"
       },
       "icon": {
         "placeholder": "i-lucide-icon",

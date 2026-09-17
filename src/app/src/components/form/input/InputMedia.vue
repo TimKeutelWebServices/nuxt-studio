@@ -15,9 +15,12 @@ const model = defineModel<string>({ default: '' })
 
 const isMediaPickerOpen = ref(false)
 
-function handleMediaSelect(media: TreeItem | null) {
+function handleMediaSelect(medias: TreeItem[] | null) {
   // `null` is the picker's "use an external URL" answer. It cannot arrive while
   // the footer actions are hidden, but the field stays writable either way.
+  // A single media field keeps the first pick of a multi-selection.
+  const media = medias?.[0]
+
   if (media) {
     model.value = media.routePath || media.fsPath
   }

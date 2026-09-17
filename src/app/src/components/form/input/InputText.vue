@@ -2,6 +2,7 @@
 import type { FormItem, TreeItem } from '../../../types'
 import type { PropType } from 'vue'
 import { computed, ref } from 'vue'
+import { isMediaFieldName } from '../../../utils/media'
 
 const props = defineProps({
   formItem: {
@@ -26,9 +27,6 @@ const selectItems = computed(() => {
     }))
 })
 
-// Keywords that suggest the field expects a media/image path
-const imageKeywords = ['image', 'img', 'src', 'cover', 'thumbnail', 'avatar', 'photo', 'picture', 'banner', 'logo', 'poster']
-
 // Keywords that suggest the field expects an icon
 const iconKeywords = ['icon']
 
@@ -45,12 +43,10 @@ const isImageProp = computed(() => {
   // If it's a video prop, don't treat it as image
   if (isVideoProp.value) return false
 
-  const id = props.formItem?.id?.split('/').pop()?.toLowerCase() || ''
-  const key = props.formItem?.key?.toLowerCase() || ''
-  const title = props.formItem?.title?.toLowerCase() || ''
-
-  return imageKeywords.some(keyword =>
-    id.includes(keyword) || key.includes(keyword) || title.includes(keyword),
+  return isMediaFieldName(
+    props.formItem?.id?.split('/').pop(),
+    props.formItem?.key,
+    props.formItem?.title,
   )
 })
 
@@ -68,8 +64,12 @@ const isIconProp = computed(() => {
   )
 })
 
-function handleMediaSelect(media: TreeItem | null) {
-  // If null, leave field empty for manual entry
+function handleMediaSelect(medias: TreeItem[] | null) {
+  // `null` is the picker's "use an external URL" answer: leave the field empty
+  // for manual entry. The field holds one path, so a multi-selection — which
+  // the picker allows — keeps its first entry.
+  const media = medias?.[0]
+
   model.value = media?.routePath || media?.fsPath || ''
   isMediaPickerOpen.value = false
 }
