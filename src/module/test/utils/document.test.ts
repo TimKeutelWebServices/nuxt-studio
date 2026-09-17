@@ -414,6 +414,61 @@ Description`
     expect(result).toBe(true)
   })
 
+  it('should be true when @nuxtjs/mdc stored a numeric attribute value as a number', async () => {
+    // Four attributes, so comark renders the props as a YAML block, where
+    // `width: 200` and `width: '200'` are two different lines — the spelling
+    // difference between the two parsers becomes visible exactly here.
+    const markdownContent = `::float-image{src="/a.jpg" alt="A" side="left" width="200"}\nHello\n::\n`
+
+    const document = {
+      id: 'docs/test.md',
+      title: '',
+      body: {
+        nodes: [['float-image', { alt: 'A', side: 'left', src: '/a.jpg', width: 200 }, ['p', {}, 'Hello']]],
+        frontmatter: {},
+        meta: {},
+      },
+      description: '',
+      extension: 'md',
+      layout: null,
+      links: null,
+      meta: {},
+      navigation: true,
+      path: '/test',
+      stem: 'test',
+      fsPath: 'test.md',
+    } as unknown as DatabaseItem
+
+    const result = await isDocumentMatchingContent(markdownContent, document)
+    expect(result).toBe(true)
+  })
+
+  it('should still be false when a numeric attribute value actually differs', async () => {
+    const markdownContent = `::float-image{src="/a.jpg" alt="A" side="left" width="200"}\nHello\n::\n`
+
+    const document = {
+      id: 'docs/test.md',
+      title: '',
+      body: {
+        nodes: [['float-image', { alt: 'A', side: 'left', src: '/a.jpg', width: 300 }, ['p', {}, 'Hello']]],
+        frontmatter: {},
+        meta: {},
+      },
+      description: '',
+      extension: 'md',
+      layout: null,
+      links: null,
+      meta: {},
+      navigation: true,
+      path: '/test',
+      stem: 'test',
+      fsPath: 'test.md',
+    } as unknown as DatabaseItem
+
+    const result = await isDocumentMatchingContent(markdownContent, document)
+    expect(result).toBe(false)
+  })
+
   it('should be true when the source markdown marks the default slot explicitly', async () => {
     const markdownContent = `::card{orientation="horizontal"}\n#default\n  :::icon{name="rocket"}\n  :::\n\n#body\nSome text.\n::\n`
 
