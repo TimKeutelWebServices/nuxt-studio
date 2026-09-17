@@ -11,6 +11,18 @@ function comarkBody(document) {
 function normalizeAttrsDeep(tree) {
   return { ...tree, nodes: tree.nodes.map(normalizeNode) };
 }
+function normalizeAttrValue(value) {
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  if (Array.isArray(value)) {
+    return value.map(normalizeAttrValue);
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, normalizeAttrValue(item)]));
+  }
+  return value;
+}
 function unwrapLeadingDefaultSlot(children) {
   const [first, ...rest] = children;
   if (!Array.isArray(first) || first[0] !== "template") return children;
@@ -25,7 +37,7 @@ function normalizeNode(node) {
   if (!Array.isArray(node)) return node;
   const [tag, attrs, ...children] = node;
   if (tag === null) return node;
-  const sortedAttrs = attrs && typeof attrs === "object" ? Object.fromEntries(Object.entries(attrs).sort(([a], [b]) => a.localeCompare(b))) : attrs;
+  const sortedAttrs = attrs && typeof attrs === "object" ? Object.fromEntries(Object.entries(attrs).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => [key, normalizeAttrValue(value)])) : attrs;
   const normalizedChildren = unwrapLeadingDefaultSlot(children).map(normalizeNode);
   return [tag, sortedAttrs, ...normalizedChildren];
 }

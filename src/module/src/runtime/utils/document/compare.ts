@@ -22,6 +22,36 @@ function normalizeAttrsDeep(tree: ComarkTree): ComarkTree {
 }
 
 /**
+ * Spell every attribute value the same way on both sides of the comparison.
+ *
+ * The two parsers disagree on scalars: `@nuxtjs/mdc` casts a numeric attribute
+ * value to a number (`width="200"` → `200`), comark keeps the string. It stays
+ * invisible while comark renders a component inline, and shows up the moment
+ * one carries four or more attributes — comark then switches to the YAML block
+ * form, where `width: 200` and `width: '200'` are two different lines, and a
+ * file nobody has touched is reported as a conflict on every single visit.
+ *
+ * Conflict detection answers "did the remote move?", not "do the two parsers
+ * spell the same value the same way", so the spelling is flattened away here —
+ * on both trees, which keeps a real difference in value a difference.
+ */
+function normalizeAttrValue(value: unknown): unknown {
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return String(value)
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(normalizeAttrValue)
+  }
+
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, normalizeAttrValue(item)]))
+  }
+
+  return value
+}
+
+/**
  * Unwrap a leading `#default` slot marker, which comark keeps but `@nuxtjs/mdc` erases.
  */
 function unwrapLeadingDefaultSlot(children: ComarkNode[]): ComarkNode[] {
@@ -46,7 +76,9 @@ function normalizeNode(node: ComarkNode): ComarkNode {
   if (tag === null) return node // comment
 
   const sortedAttrs = attrs && typeof attrs === 'object'
-    ? Object.fromEntries(Object.entries(attrs as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
+    ? Object.fromEntries(Object.entries(attrs as Record<string, unknown>)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, value]) => [key, normalizeAttrValue(value)] as const))
     : attrs
 
   const normalizedChildren = unwrapLeadingDefaultSlot(children as ComarkNode[]).map(normalizeNode)
