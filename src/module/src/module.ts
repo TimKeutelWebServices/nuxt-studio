@@ -146,6 +146,15 @@ interface GitLabRepositoryOptions extends RepositoryOptions {
   instanceUrl?: string
 }
 
+/**
+ * Live content (TKWS fork of @nuxt/content, POSTGRES-LIVE.md): Studio saves
+ * into the database through `/__nuxt_content/_live/*` instead of committing.
+ * `branch` is the environment written to (default `preview`).
+ */
+interface DatabaseRepositoryOptions extends RepositoryOptions {
+  provider: 'database'
+}
+
 export interface ModuleOptions {
   /**
    * The route to access the studio login page.
@@ -323,7 +332,7 @@ export interface ModuleOptions {
   /**
    * The git repository information to connect to.
    */
-  repository?: GitHubRepositoryOptions | GitLabRepositoryOptions
+  repository?: GitHubRepositoryOptions | GitLabRepositoryOptions | DatabaseRepositoryOptions
   /**
    * Enable Nuxt Studio to edit content and media files on your filesystem.
    */
@@ -482,7 +491,10 @@ export default defineNuxtModule<ModuleOptions>({
       logger.info(`Using repository (build-time config): ${options.repository?.provider}:${options.repository?.owner}/${options.repository?.repo}#${options.repository?.branch}`)
     }
 
-    if (isProdBuild && !options.repository?.owner && !options.repository?.repo) {
+    if (isProdBuild && options.repository?.provider === 'database') {
+      logger.info(`Saving into the database (live content), environment: ${options.repository.branch || 'preview'}`)
+    }
+    else if (isProdBuild && !options.repository?.owner && !options.repository?.repo) {
       logger.warn([
         'Repository owner and repository name are not configured at build time.',
         'They can be supplied at runtime via:',

@@ -143,7 +143,8 @@ export default eventHandler(async (event: H3Event) => {
   validateOAuthState(event, query.state as string)
 
   // TODO: Use a generic STUDIO_GIT_TOKEN for all Git providers
-  if (studioConfig.repository.provider !== 'github') {
+  // `database` (live content): GitHub is only the identity, nothing is pushed.
+  if (studioConfig.repository.provider !== 'github' && studioConfig.repository.provider !== 'database') {
     throw createError({
       statusCode: 500,
       message: 'GitHub Oauth provider only supports GitHub repository provider',

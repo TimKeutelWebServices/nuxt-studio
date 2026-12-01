@@ -26,13 +26,13 @@ export function validateAuthConfig(options: ModuleOptions): void {
         'Only users with these email addresses will be able to access Studio with Google OAuth.',
       ].join('\n'))
     }
-    logger.info([
+    if (provider !== 'database') logger.info([
       `A \`NUXT_STUDIO_GIT_${providerUpperCase}_TOKEN\` is required when using Google OAuth`,
       `so Studio can push changes to the ${providerUpperCase} repository.`,
     ].join(' '))
   }
   else {
-    const hasProviderAuth = provider === 'github' ? hasGitHubAuth : hasGitLabAuth
+    const hasProviderAuth = provider === 'github' ? hasGitHubAuth : provider === 'gitlab' ? hasGitLabAuth : (hasGitHubAuth || hasGitLabAuth)
     if (!hasProviderAuth) {
       logger.warn([
         'In order to use Studio in production mode, you need to setup authentication:',

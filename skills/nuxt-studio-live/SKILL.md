@@ -12,41 +12,51 @@ Materializer, Live-Modus) hat einen eigenen Skill: `nuxt-content-live` im Conten
 
 | Branch | Wofür |
 |---|---|
-| `carlos-dist` | Installieren für Projekte, die über Git speichern (heute: alle) |
-| `content-postgres` | Entwicklung des DB-Providers — noch ohne Code, nicht installieren |
+| `carlos-dist` | Projekte, die weiter über Git speichern |
+| `content-postgres-dist` | Projekte mit Live Content (Content-Fork, `live: true`) — speichert in die DB |
 
 ```jsonc
-"nuxt-studio": "git+https://github.com/TimKeutelWebServices/nuxt-studio.git#carlos-dist"
+// Projekt mit Live Content:
+"nuxt-studio": "git+https://github.com/TimKeutelWebServices/nuxt-studio.git#content-postgres-dist",
+"@nuxt/content": "git+https://github.com/TimKeutelWebServices/content.git#content-postgres-dist"
 ```
 
-## Studio mit einem Projekt im Live-Modus (heute schon möglich)
+## Einbinden (Live Content)
 
-Läuft ein Projekt mit dem Content-Fork und `content.live: true`, braucht Studio **keine**
-Änderung, damit seine Vorschau stimmt. Der Content-Fork liefert
-`/__nuxt_content/<collection>/sql_dump.txt` aus der Datenbank, und der Browser cacht den Dump
-nicht mehr unter der Build-Checksumme. Speichern geht dann aber weiter nach Git. Der Inhalt landet
-also erst nach Neubau und erneutem Materialisieren in der Datenbank. Das ist erst mit dem
-DB-Provider gelöst.
+1. Content-Fork mit `content.live: true` einrichten (Skill `nuxt-content-live`).
+2. `nuxt.config.ts`:
+   ```ts
+   studio: { repository: { provider: 'database', branch: 'preview' } }
+   ```
+   `branch` ist die Umgebung, in die Studio speichert.
+3. In der App einen Nitro-Hook registrieren, der die Live-Routen für angemeldete Studio-Nutzer
+   freigibt (dieselbe Session-Prüfung wie bei den Medien-Routen):
+   ```ts
+   export default defineNitroPlugin((nitro) => {
+     nitro.hooks.hook('content:live:authorize', async (ctx) => {
+       const session = await getStudioUserSession(ctx.event) // eigene Prüfung
+       if (session?.user) { ctx.allowed = true; ctx.author = session.user.email }
+     })
+   })
+   ```
+4. Der Studio-Host braucht `NUXT_CONTENT_LIVE_APP_DIR` (Quellcode + `node_modules` im Image), damit
+   Speichern die Vorschau sofort neu baut, und `NUXT_CONTENT_LIVE_INVALIDATE_<ENV>` mit den
+   Servern, die diese Umgebung zeigen.
 
-Prüfen, dass die Ausgangsbasis aus der DB kommt:
+## Prüfen
 
-```bash
-curl -s https://<studio-host>/__nuxt_content/<collection>/sql_dump.txt | base64 -d | gunzip | head -c 300
-curl -sI https://<studio-host>/__nuxt_content/<collection>/sql_dump.txt | grep -i cache-control   # no-store
-```
+- Datei in Studio speichern → `GET /__nuxt_content/_live/status?env=preview` meldet
+  `upToDate: true`, die Vorschau-Seite zeigt die Änderung.
+- Dieselbe Datei in zwei Browsern bearbeiten → der zweite Speichern-Versuch bekommt 409 statt
+  den ersten zu überschreiben.
+- Login mit GitHub und mit Google funktioniert, ohne `STUDIO_GITHUB_TOKEN`.
+- Funktionsumfang: Formular, MDC-Editor, Bild-Picker, Galerie-Feld, Umbenennen, Vorschau.
 
-## Den DB-Provider bauen (Phase 3)
+## Provider ändern
 
-1. `GitProviderType` in `src/app/src/types/git.ts` um `'database'` erweitern.
-2. `src/app/src/utils/providers/database.ts` nach dem Muster von `null.ts`/`github.ts`:
-   `fetchFile` und `commitFiles` gegen die Routen aus `POSTGRES-LIVE.md`.
-3. In `useGitProvider` auswählen, wenn `repository.provider === 'database'`.
-4. Konflikte: `rev` aus `fetchFile` am Entwurf merken, bei `commitFiles` mitsenden, auf 409 die
-   vorhandene Konflikt-Oberfläche zeigen ("Discard & continue editing" gibt es schon).
-5. Tests wie bei den anderen Providern (`src/app/test/unit/utils/providers/`), Integrations-Test
-   `src/app/test/integration/publish.test.ts` mit dem neuen Provider.
-6. Funktionsumfang gegenprüfen: Formular, MDC-Editor, Bild-Picker, Galerie-Feld, Umbenennen,
-   Vorschau, Login GitHub und Google — nichts davon darf am Provider hängen.
+Code: `src/app/src/utils/providers/database.ts`, Auswahl in `useGitProvider.ts`, Login-Freigabe in
+`src/module/src/runtime/server/routes/auth/github.get.ts`. Tests wie bei den anderen Providern
+(`src/app/test/unit/utils/providers/`).
 
 ## Diese Skill-Datei in anderen Projekten verfügbar machen
 

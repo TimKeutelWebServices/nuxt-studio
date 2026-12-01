@@ -6,9 +6,9 @@ vor, **in eine Datenbank statt nach Git zu speichern**. Gegenstück ist der Cont
 [TimKeutelWebServices/content](https://github.com/TimKeutelWebServices/content), Branch
 `content-postgres` (dort `POSTGRES-LIVE.md`).
 
-> **Stand:** Dieser Branch enthält bisher Doku und Skill, noch keinen Code. Der DB-Provider
-> setzt die Content-Store-API des Content-Forks voraus und folgt, sobald sie steht. Bis dahin
-> ist `carlos-dist` der Branch, den Projekte installieren.
+> **Stand:** Der DB-Provider ist umgesetzt (`src/app/src/utils/providers/database.ts`).
+> Installierbar über `content-postgres-dist` — nur zusammen mit dem Content-Fork im Live-Modus.
+> Projekte, die weiter nach Git speichern, installieren `carlos-dist`.
 
 ## Vorhaben
 
@@ -42,14 +42,14 @@ Studio kapselt alles, was mit Git spricht, in `GitProviderAPI`
 (`src/app/src/types/git.ts`; Umsetzungen in `src/app/src/utils/providers/`). Der DB-Provider
 implementiert dieselbe Schnittstelle gegen Server-Routen des Content-Forks:
 
-| Methode | Route (Entwurf) | Verhalten |
+| Methode | Route | Verhalten |
 |---|---|---|
-| `fetchFile(path)` | `GET /__nuxt_content_live/files?path=<path>&env=<env>` | Rohtext + `rev` der Datei; `null` wenn unbekannt |
-| `commitFiles(files, message)` | `POST /__nuxt_content_live/commit` `{ env, message, files: [{ path, content, status, rev }] }` | eine Transaktion: Rohtext + Revision schreiben, betroffene Collections materialisieren, Seiten-Cache invalidieren; **409**, wenn `rev` nicht mehr aktuell ist |
+| `fetchFile(path)` | `GET /__nuxt_content/_live/files?path=<path>&env=<env>` | Rohtext + `rev` der Datei; `null` wenn unbekannt |
+| `commitFiles(files, message)` | `POST /__nuxt_content/_live/commit` `{ env, message, files: [{ path, content, rev }] }` | eine Transaktion: Rohtext + Revision schreiben, betroffene Collections materialisieren, Seiten-Cache invalidieren; **409**, wenn `rev` nicht mehr aktuell ist |
 | `getRepositoryInfo()` | — | `{ provider: 'database', owner: '', repo: <projekt>, branch: <env> }` |
 | `getCommitUrl(rev)` usw. | — | Link in die Revisionsansicht statt zu GitHub |
 
-Konfiguration (Entwurf):
+Konfiguration:
 
 ```ts
 studio: {
@@ -57,17 +57,21 @@ studio: {
 }
 ```
 
-`GitProviderType` bekommt dafür `'database'`. Die Routen prüfen dieselbe Studio-Session wie die
-Medien-Routen.
+`GitProviderType` hat dafür `'database'`. Die Routen stellt der Content-Fork bereit; ob eine
+Anfrage darf, entscheidet die App über den Nitro-Hook `content:live:authorize` (typisch: dieselbe
+Studio-Session wie die Medien-Routen). Der GitHub-Login funktioniert mit `database` weiter — er
+dient dann nur als Anmeldung, gepusht wird nichts; Google braucht kein Git-Token mehr.
+
+Pfade: Studio übergibt `content/<fsPath>`, der Provider speichert `<fsPath>` (relativ zum
+Content-Verzeichnis). Andere Dateien (Medien) laufen weiter über den externen Medienspeicher.
 
 ## Offene Entscheidungen
 
-- **Wo das Materialisieren beim Speichern läuft.** Der Materializer braucht Quellcode und
-  `node_modules`, das Laufzeit-Image hat beides nicht. Optionen: ein Worker-Container, der per
-  `LISTEN/NOTIFY` auf Änderungen wartet, oder ein Studio-Host-Image aus einer Build-Stage.
-  Messung aus dem Spike: 1,2–1,5 s und 360 MB pro Lauf für eine ganze Site.
-- **Übernahme nach `prod` in der Oberfläche:** eigener Knopf in Studio oder ein eigener Schritt
-  außerhalb (z. B. über den Content-MCP des Projekts).
+- ~~Wo das Materialisieren läuft~~ — entschieden: im Studio-Host als Kindprozess; sein Image
+  enthält Quellcode und `node_modules` (`NUXT_CONTENT_LIVE_APP_DIR`). 1,2–1,5 s pro Lauf.
+- **Übernahme nach `prod`:** über die Route `POST /__nuxt_content/_live/promote` — im
+  CarlosFotografie-Projekt eine Seite auf dem Studio-Host und ein MCP-Werkzeug. Ein Knopf
+  direkt in Studio wäre eine spätere Ergänzung.
 
 ## Fork pflegen
 

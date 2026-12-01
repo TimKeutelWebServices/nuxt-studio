@@ -1,7 +1,8 @@
 import type { DraftStatus } from './draft'
 import type { StudioFeature } from '../types'
 
-export type GitProviderType = 'github' | 'gitlab'
+/** `database`: live content — saves go to the database (TKWS fork, POSTGRES-LIVE.md). */
+export type GitProviderType = 'github' | 'gitlab' | 'database'
 
 export interface Repository {
   provider: GitProviderType | null
