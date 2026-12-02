@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router'
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStudio } from '../../composables/useStudio'
 import type { StudioFeature } from '../../types'
 import { useStudioState } from '../../composables/useStudioState'
 import { useAI } from '../../composables/useAI'
+import { useLiveTargets } from '../../composables/useLiveTargets'
 import type { TabsItem } from '@nuxt/ui/components/Tabs.vue.d.ts'
 
 const router = useRouter()
@@ -58,6 +59,13 @@ const current = computed({
     await context.activeTree.value.select(context.activeTree.value.currentItem.value)
   },
 })
+
+const live = useLiveTargets()
+onMounted(() => live.refreshPending())
+
+function openPublishPage() {
+  if (live.publishPage) host.app.navigateTo(live.publishPage)
+}
 </script>
 
 <template>
@@ -72,27 +80,51 @@ const current = computed({
       :ui="{ trigger: 'py-1 px-2', list: 'py-2 px-0' }"
     />
 
-    <UButton
-      v-if="!devMode"
-      :label="$t('studio.buttons.review')"
-      color="neutral"
-      :variant="context.draftCount.value > 0 ? 'solid' : 'soft'"
-      to="/review"
-      :disabled="context.draftCount.value === 0"
-      icon="i-lucide-file-diff"
-      :ui="{ leadingIcon: 'size-3.5' }"
-    >
-      <template
-        v-if="context.draftCount.value > 0"
-        #leading
+    <div class="flex items-center gap-2">
+      <UTooltip
+        v-if="!devMode && live.isDatabase && live.publishPage && live.pending.value.length > 0"
+        :text="$t('studio.live.pendingTooltip', { count: live.pending.value.length, host: live.liveHost.value }, live.pending.value.length)"
       >
-        <UBadge
-          :label="context.draftCount.value.toString()"
-          class="bg-neutral-400"
-          size="xs"
+        <UButton
+          :label="$t('studio.live.pendingButton')"
+          color="primary"
           variant="soft"
-        />
-      </template>
-    </UButton>
+          icon="i-lucide-globe"
+          :ui="{ leadingIcon: 'size-3.5' }"
+          @click="openPublishPage"
+        >
+          <template #trailing>
+            <UBadge
+              :label="live.pending.value.length.toString()"
+              size="xs"
+              variant="solid"
+            />
+          </template>
+        </UButton>
+      </UTooltip>
+
+      <UButton
+        v-if="!devMode"
+        :label="$t('studio.buttons.review')"
+        color="neutral"
+        :variant="context.draftCount.value > 0 ? 'solid' : 'soft'"
+        to="/review"
+        :disabled="context.draftCount.value === 0"
+        icon="i-lucide-file-diff"
+        :ui="{ leadingIcon: 'size-3.5' }"
+      >
+        <template
+          v-if="context.draftCount.value > 0"
+          #leading
+        >
+          <UBadge
+            :label="context.draftCount.value.toString()"
+            class="bg-neutral-400"
+            size="xs"
+            variant="soft"
+          />
+        </template>
+      </UButton>
+    </div>
   </div>
 </template>

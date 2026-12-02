@@ -98,6 +98,40 @@ export { }
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
+        completion: {
+            /**
+             * Trigger AI completion manually
+             */
+            triggerCompletion: () => ReturnType;
+            /**
+             * Accept the current completion
+             */
+            acceptCompletion: () => ReturnType;
+            /**
+             * Dismiss the current completion
+             */
+            dismissCompletion: () => ReturnType;
+        };
+    }
+    interface Storage {
+        aiCompletion: CompletionStorage;
+    }
+}
+
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
+        aiTransform: {
+            transformSelection: (mode: string, transformFn: () => Promise<string>) => ReturnType;
+            acceptTransform: () => ReturnType;
+            declineTransform: () => ReturnType;
+        };
+    }
+}
+
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
         Binding: {
             /**
              * Insert a binding node
@@ -116,10 +150,10 @@ declare module '@tiptap/core' {
 }
 
 
-declare module '@tiptap/vue-3' {
+declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        videoPicker: {
-            insertVideoPicker: () => ReturnType;
+        callout: {
+            setCallout: (tag: string, slot?: string) => ReturnType;
         };
     }
 }
@@ -145,8 +179,27 @@ declare module '@tiptap/core' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        callout: {
-            setCallout: (tag: string, slot?: string) => ReturnType;
+        InlineElement: {
+            /**
+             * Toggle a InlineElement
+             */
+            setInlineElement: (tag: string) => ReturnType;
+        };
+    }
+}
+
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
+        Slot: {
+            /**
+             * Override backspace command
+             */
+            handleSlotBackspace: () => ReturnType;
+            /**
+             * Move empty trailing block out of slot on double-Enter.
+             */
+            exitEmptyTextblockFromSlot: () => ReturnType;
         };
     }
 }
@@ -181,63 +234,10 @@ declare module '@tiptap/core' {
 }
 
 
-declare module '@tiptap/core' {
+declare module '@tiptap/vue-3' {
     interface Commands<ReturnType> {
-        Slot: {
-            /**
-             * Override backspace command
-             */
-            handleSlotBackspace: () => ReturnType;
-            /**
-             * Move empty trailing block out of slot on double-Enter.
-             */
-            exitEmptyTextblockFromSlot: () => ReturnType;
-        };
-    }
-}
-
-
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
-        aiTransform: {
-            transformSelection: (mode: string, transformFn: () => Promise<string>) => ReturnType;
-            acceptTransform: () => ReturnType;
-            declineTransform: () => ReturnType;
-        };
-    }
-}
-
-
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
-        completion: {
-            /**
-             * Trigger AI completion manually
-             */
-            triggerCompletion: () => ReturnType;
-            /**
-             * Accept the current completion
-             */
-            acceptCompletion: () => ReturnType;
-            /**
-             * Dismiss the current completion
-             */
-            dismissCompletion: () => ReturnType;
-        };
-    }
-    interface Storage {
-        aiCompletion: CompletionStorage;
-    }
-}
-
-
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
-        InlineElement: {
-            /**
-             * Toggle a InlineElement
-             */
-            setInlineElement: (tag: string) => ReturnType;
+        videoPicker: {
+            insertVideoPicker: () => ReturnType;
         };
     }
 }

@@ -3,7 +3,7 @@ import { StudioFeature, TreeStatus, DraftStatus } from '../types'
 import { ref, computed, watch } from 'vue'
 import type { useDraftDocuments } from './useDraftDocuments'
 import type { useDraftMedias } from './useDraftMedias'
-import { buildTree, findItemFromFsPath, findItemFromRoute, findParentFromFsPath } from '../utils/tree'
+import { buildTree, findItemFromFsPath, findItemFromRoute, findItemsFromRoute, findParentFromFsPath } from '../utils/tree'
 import type { RouteLocationNormalized } from 'vue-router'
 import { useHooks } from './useHooks'
 import { useStudioState } from './useStudioState'
@@ -106,7 +106,12 @@ export const useTree = (type: StudioFeature, host: StudioHost, draft: ReturnType
   }
 
   async function selectByRoute(route: RouteLocationNormalized): Promise<boolean> {
-    const item = findItemFromRoute(tree.value, route)
+    // Every file whose page is this route; the host app picks the one that
+    // *is* the page (`studio:document:resolve`), e.g. landing.yml for `/`
+    // rather than a review that also appears there.
+    const candidates = findItemsFromRoute(tree.value, route.path).map(item => item.fsPath)
+    const fsPath = await host.app.resolveDocument(route.path, candidates)
+    const item = fsPath ? findItemFromFsPath(tree.value, fsPath) : findItemFromRoute(tree.value, route)
 
     if (!item || item.fsPath === currentItem.value.fsPath) return false
 
@@ -131,6 +136,28 @@ export const useTree = (type: StudioFeature, host: StudioHost, draft: ReturnType
     const parent = findParentFromFsPath(tree.value, fsPath)
     // Treat the folded wrapper directory as the root (see rootItem).
     await select(parent && parent.fsPath !== rootItem.value.fsPath ? parent : rootItem.value)
+  }
+
+  /**
+   * Replaces every file's `routePath` (the document's `path`, if it has one)
+   * with the page the host app says it is edited on — a singleton's path may
+   * carry folders that are no URL, and a data file has no path at all.
+   */
+  async function resolveRoutes(items: TreeItem[]) {
+    for (const item of items) {
+      if (item.type === 'directory' && item.children) {
+        await resolveRoutes(item.children)
+        continue
+      }
+      if (item.type !== 'file') continue
+      const route = await host.app.resolveRoute({
+        fsPath: item.fsPath,
+        collection: host.collection.getByFsPath(item.fsPath)?.name,
+        path: item.routePath,
+      })
+      if (route) item.routePath = route
+      else delete item.routePath
+    }
   }
 
   // Trigger tree rebuild to update files status
@@ -164,7 +191,11 @@ export const useTree = (type: StudioFeature, host: StudioHost, draft: ReturnType
       }
     }
 
-    tree.value = buildTree(dbList, draftList, devMode.value)
+    const builtTree = buildTree(dbList, draftList, devMode.value)
+    if (type !== StudioFeature.Media) {
+      await resolveRoutes(builtTree)
+    }
+    tree.value = builtTree
 
     // Reselect current item to update status. At root there is nothing to
     // reselect — rootItem is a computed and picks up the rebuilt tree itself.

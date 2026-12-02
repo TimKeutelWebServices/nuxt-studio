@@ -139,6 +139,25 @@ interface GitLabRepositoryOptions extends RepositoryOptions {
  */
 interface DatabaseRepositoryOptions extends RepositoryOptions {
     provider: 'database';
+    /**
+     * The environment "Publish" copies a save on to (the live site).
+     * @default 'prod'
+     */
+    liveBranch?: string;
+    /**
+     * Where the preview (`branch`) and the live site (`liveBranch`) can be seen —
+     * shown on the review page so the editor knows what each button targets.
+     * Per deployment: set via `NUXT_PUBLIC_STUDIO_REPOSITORY_PREVIEW_URL` /
+     * `NUXT_PUBLIC_STUDIO_REPOSITORY_LIVE_URL` at runtime.
+     */
+    previewUrl?: string;
+    liveUrl?: string;
+    /**
+     * A page of the host app that publishes changes already saved to the
+     * preview. When set, Studio's header links there while the preview holds
+     * unpublished changes.
+     */
+    publishPage?: string;
 }
 interface ModuleOptions {
     /**

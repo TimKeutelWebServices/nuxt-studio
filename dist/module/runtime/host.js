@@ -303,6 +303,16 @@ export function useStudioHost(user, repository) {
         useRouter().push(path);
       },
       getCurrentRoute: () => useRouter().currentRoute.value,
+      resolveRoute: async (item) => {
+        const ctx = { ...item, route: item.path ?? null };
+        await useNuxtApp().hooks.callHook("studio:route:resolve", ctx);
+        return ctx.route;
+      },
+      resolveDocument: async (path, candidates) => {
+        const ctx = { path, candidates, fsPath: candidates[0] ?? null };
+        await useNuxtApp().hooks.callHook("studio:document:resolve", ctx);
+        return ctx.fsPath;
+      },
       registerServiceWorker: () => {
         if ("serviceWorker" in navigator) {
           navigator.serviceWorker.register(`/sw.js?${serviceWorkerVersion}`);

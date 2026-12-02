@@ -24,6 +24,30 @@ function getLocalColorMode(): 'light' | 'dark' {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
 }
 
+/**
+ * `studio:route:resolve` — which page a content file is edited on. `route`
+ * starts as the document's own `path` (undefined for data collections); set it
+ * to the page the file belongs to, or `null` when it has none. Keeping the
+ * editor and the page in sync (the ⇆ button) navigates there.
+ */
+export interface StudioRouteResolveContext {
+  fsPath: string
+  collection?: string
+  path?: string
+  route: string | null
+}
+
+/**
+ * `studio:document:resolve` — which content file a page is edited in.
+ * `candidates` are the files whose resolved route is `path` (the first one is
+ * the default); set `fsPath` to the one to open, or to any other file.
+ */
+export interface StudioDocumentResolveContext {
+  path: string
+  candidates: string[]
+  fsPath: string | null
+}
+
 export function useStudioHost(user: StudioUser, repository: Repository): StudioHost {
   let localDatabaseAdapter: ContentDatabaseAdapter | null = null
   let colorMode = getLocalColorMode()
@@ -353,6 +377,18 @@ export function useStudioHost(user: StudioUser, repository: Repository): StudioH
         useRouter().push(path)
       },
       getCurrentRoute: () => useRouter().currentRoute.value,
+      resolveRoute: async (item: { fsPath: string, collection?: string, path?: string }) => {
+        const ctx: StudioRouteResolveContext = { ...item, route: item.path ?? null }
+        // @ts-expect-error studio:route:resolve is not defined in types
+        await useNuxtApp().hooks.callHook('studio:route:resolve', ctx)
+        return ctx.route
+      },
+      resolveDocument: async (path: string, candidates: string[]) => {
+        const ctx: StudioDocumentResolveContext = { path, candidates, fsPath: candidates[0] ?? null }
+        // @ts-expect-error studio:document:resolve is not defined in types
+        await useNuxtApp().hooks.callHook('studio:document:resolve', ctx)
+        return ctx.fsPath
+      },
       registerServiceWorker: () => {
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.register(`/sw.js?${serviceWorkerVersion}`)

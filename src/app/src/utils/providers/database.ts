@@ -1,6 +1,6 @@
 import { ofetch } from 'ofetch'
 import { consola } from 'consola'
-import type { GitOptions, GitProviderAPI, GitFile, RawFile, CommitResult } from '../../types'
+import type { GitOptions, GitProviderAPI, GitFile, RawFile, CommitResult, PublishTarget } from '../../types'
 import { DraftStatus } from '../../types/draft'
 import { fromBase64ToUTF8 } from '../string'
 
@@ -23,9 +23,14 @@ interface StoredFile { path: string, content: string, rev: number, updatedAt: st
  * `branch` is the environment written to (default `preview`). The revision of
  * every fetched file travels with the save, so a file someone else changed in
  * the meantime is refused (409) instead of overwritten.
+ *
+ * A save with `target: 'live'` is published right after: the saved files are
+ * promoted from `branch` to `liveBranch` (default `prod`) — the same step as
+ * publishing them later from the preview, only without the wait.
  */
 export function createDatabaseProvider(options: GitOptions): GitProviderAPI {
   const env = options.branch || 'preview'
+  const liveEnv = options.liveBranch || 'prod'
   const revisions = new Map<string, number>()
   const files = new Map<string, GitFile>()
   const api = ofetch.create({ baseURL: '/__nuxt_content/_live', credentials: 'same-origin' })
@@ -65,7 +70,7 @@ export function createDatabaseProvider(options: GitOptions): GitProviderAPI {
     }
   }
 
-  async function commitFiles(raw: RawFile[], message: string): Promise<CommitResult | null> {
+  async function commitFiles(raw: RawFile[], message: string, { target = 'preview' }: { target?: PublishTarget } = {}): Promise<CommitResult | null> {
     const changes = raw
       .filter(file => file.status !== DraftStatus.Pristine)
       .flatMap((file) => {
@@ -99,6 +104,19 @@ export function createDatabaseProvider(options: GitOptions): GitProviderAPI {
     if (result.materialized && !result.materialized.ok) {
       logger.error('Saved, but the preview could not be rebuilt:', result.materialized.error)
     }
+
+    if (target === 'live' && env !== liveEnv) {
+      const published = await api<{ materialized?: { ok: boolean, error?: string } | null }>('/promote', {
+        method: 'POST',
+        body: { from: env, to: liveEnv, paths: changes.map(change => change.path), message },
+      })
+      if (published.materialized && !published.materialized.ok) {
+        // Stored in both environments, but the live site still renders the old
+        // state — that is a failure from the editor's point of view.
+        throw new Error(`Saved and published, but the live site could not be rebuilt: ${published.materialized.error ?? 'unknown error'}`)
+      }
+    }
+
     return { success: true, commitSha: String(result.revision), url: '' }
   }
 

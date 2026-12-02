@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStudio } from '../composables/useStudio'
 import { useI18n } from 'vue-i18n'
+import { useLiveTargets } from '../composables/useLiveTargets'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -14,6 +15,10 @@ const errorMessage = computed(() => {
 })
 
 const repositoryInfo = computed(() => gitProvider.api.getRepositoryInfo())
+
+/** `database` provider: which button was pressed (`preview` or `live`). */
+const target = computed(() => route.query.target as 'preview' | 'live' | undefined)
+const live = useLiveTargets()
 
 async function retry() {
   await router.push('/review')
@@ -36,7 +41,16 @@ async function retry() {
         <h1 class="text-2xl font-bold text-default mb-2">
           {{ $t('studio.publish.failedTitle') }}
         </h1>
+        <p
+          v-if="target"
+          class="text-dimmed"
+        >
+          {{ target === 'live'
+            ? $t('studio.live.failedLive', { host: live.liveHost.value })
+            : $t('studio.live.failedPreview', { host: live.previewHost.value }) }}
+        </p>
         <i18n-t
+          v-else
           keypath="studio.publish.summary"
           tag="p"
           class="text-dimmed flex items-center flex-wrap justify-center gap-x-1"
@@ -63,6 +77,13 @@ async function retry() {
           </template>
         </i18n-t>
       </div>
+
+      <p
+        v-if="target"
+        class="text-sm text-muted text-center"
+      >
+        {{ $t('studio.live.retryHint') }}
+      </p>
 
       <UAlert
         icon="i-lucide-alert-triangle"

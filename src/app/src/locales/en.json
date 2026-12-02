@@ -441,6 +441,26 @@
     },
     "content": {
       "initialMarkdownContent": "# {title} file"
+    },
+    "live": {
+      "savePreview": "Preview",
+      "publishLive": "Publish",
+      "savePreviewTooltip": "Save to the preview only — visible on {host}, visitors see nothing yet",
+      "publishLiveTooltip": "Save and publish to all visitors on {host} right away",
+      "whereTitle": "Where should the changes go?",
+      "whereText": {
+        "preview": "visible in the preview ({host}) only. Visitors of the website see them once you publish.",
+        "live": "visible on the website ({host}) for every visitor right away."
+      },
+      "successPreviewTitle": "Saved to the preview",
+      "successPreviewText": "{count} change is now visible on {host}. It appears on the website once published. | {count} changes are now visible on {host}. They appear on the website once published.",
+      "successLiveTitle": "Published",
+      "successLiveText": "{count} change is now live on {host}. | {count} changes are now live on {host}.",
+      "failedPreview": "Saving to the preview ({host}) failed.",
+      "failedLive": "Publishing to {host} failed.",
+      "retryHint": "Your changes are not lost. Just try again — whatever was already saved is not saved twice.",
+      "pendingButton": "Publish",
+      "pendingTooltip": "{count} saved change is in the preview only — publish it to {host} | {count} saved changes are in the preview only — publish them to {host}"
     }
   }
 }

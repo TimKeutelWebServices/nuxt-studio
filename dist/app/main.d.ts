@@ -288,13 +288,16 @@ export declare interface GitOptions extends GitBaseOptions {
     rootDir: string;
     token: string;
     instanceUrl?: string;
+    liveBranch?: string;
 }
 
 export declare interface GitProviderAPI {
     fetchFile(path: string, options?: {
         cached?: boolean;
     }): Promise<GitFile | null>;
-    commitFiles(files: RawFile[], message: string): Promise<CommitResult | null>;
+    commitFiles(files: RawFile[], message: string, options?: {
+        target?: PublishTarget;
+    }): Promise<CommitResult | null>;
     getRepositoryUrl(): string;
     getBranchUrl(): string;
     getCommitUrl(sha: string): string;
@@ -355,7 +358,12 @@ export declare interface MediaUploadTask {
 
 export declare interface PublishBranchParams {
     commitMessage: string;
+    /** `database` provider: save into the preview only, or publish to the live site too. */
+    target?: PublishTarget;
 }
+
+/** Where a save goes: the environment Studio writes to, or on to the live site. */
+export declare type PublishTarget = 'preview' | 'live';
 
 export declare interface RawFile {
     path: string;
@@ -380,6 +388,15 @@ export declare interface Repository {
      * @default 'https://gitlab.com'
      */
     instanceUrl?: string;
+    /**
+     * `database` provider only: the environment a save can additionally be
+     * published to (default `prod`), and where each environment can be seen.
+     */
+    liveBranch?: string;
+    previewUrl?: string;
+    liveUrl?: string;
+    /** `database` provider only: a host page that publishes saved preview changes. */
+    publishPage?: string;
 }
 
 export declare interface StudioAction<K extends StudioItemActionId | StudioBranchActionId> {
@@ -511,6 +528,22 @@ export declare interface StudioHost {
         requestRerender: () => void;
         navigateTo: (path: string) => void;
         getCurrentRoute: () => RouteLocationNormalized;
+        /**
+         * The page a content file is edited on. Defaults to the document's `path`;
+         * the host app can answer differently through the `studio:route:resolve`
+         * hook (`null` = the file has no page of its own).
+         */
+        resolveRoute: (item: {
+            fsPath: string;
+            collection?: string;
+            path?: string;
+        }) => Promise<string | null>;
+        /**
+         * The content file a page is edited in. `candidates` are the files whose
+         * resolved route is that page; the host app can pick one or name another
+         * through the `studio:document:resolve` hook.
+         */
+        resolveDocument: (path: string, candidates: string[]) => Promise<string | null>;
         registerServiceWorker: () => void;
         unregisterServiceWorker: () => void;
     };
@@ -588,6 +621,40 @@ export { }
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
+        completion: {
+            /**
+             * Trigger AI completion manually
+             */
+            triggerCompletion: () => ReturnType;
+            /**
+             * Accept the current completion
+             */
+            acceptCompletion: () => ReturnType;
+            /**
+             * Dismiss the current completion
+             */
+            dismissCompletion: () => ReturnType;
+        };
+    }
+    interface Storage {
+        aiCompletion: CompletionStorage;
+    }
+}
+
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
+        aiTransform: {
+            transformSelection: (mode: string, transformFn: () => Promise<string>) => ReturnType;
+            acceptTransform: () => ReturnType;
+            declineTransform: () => ReturnType;
+        };
+    }
+}
+
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
         Binding: {
             /**
              * Insert a binding node
@@ -606,10 +673,10 @@ declare module '@tiptap/core' {
 }
 
 
-declare module '@tiptap/vue-3' {
+declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        videoPicker: {
-            insertVideoPicker: () => ReturnType;
+        callout: {
+            setCallout: (tag: string, slot?: string) => ReturnType;
         };
     }
 }
@@ -635,8 +702,27 @@ declare module '@tiptap/core' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        callout: {
-            setCallout: (tag: string, slot?: string) => ReturnType;
+        InlineElement: {
+            /**
+             * Toggle a InlineElement
+             */
+            setInlineElement: (tag: string) => ReturnType;
+        };
+    }
+}
+
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
+        Slot: {
+            /**
+             * Override backspace command
+             */
+            handleSlotBackspace: () => ReturnType;
+            /**
+             * Move empty trailing block out of slot on double-Enter.
+             */
+            exitEmptyTextblockFromSlot: () => ReturnType;
         };
     }
 }
@@ -671,63 +757,10 @@ declare module '@tiptap/core' {
 }
 
 
-declare module '@tiptap/core' {
+declare module '@tiptap/vue-3' {
     interface Commands<ReturnType> {
-        Slot: {
-            /**
-             * Override backspace command
-             */
-            handleSlotBackspace: () => ReturnType;
-            /**
-             * Move empty trailing block out of slot on double-Enter.
-             */
-            exitEmptyTextblockFromSlot: () => ReturnType;
-        };
-    }
-}
-
-
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
-        aiTransform: {
-            transformSelection: (mode: string, transformFn: () => Promise<string>) => ReturnType;
-            acceptTransform: () => ReturnType;
-            declineTransform: () => ReturnType;
-        };
-    }
-}
-
-
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
-        completion: {
-            /**
-             * Trigger AI completion manually
-             */
-            triggerCompletion: () => ReturnType;
-            /**
-             * Accept the current completion
-             */
-            acceptCompletion: () => ReturnType;
-            /**
-             * Dismiss the current completion
-             */
-            dismissCompletion: () => ReturnType;
-        };
-    }
-    interface Storage {
-        aiCompletion: CompletionStorage;
-    }
-}
-
-
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
-        InlineElement: {
-            /**
-             * Toggle a InlineElement
-             */
-            setInlineElement: (tag: string) => ReturnType;
+        videoPicker: {
+            insertVideoPicker: () => ReturnType;
         };
     }
 }

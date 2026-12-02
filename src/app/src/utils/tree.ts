@@ -249,6 +249,16 @@ export function findParentFromFsPath(tree: TreeItem[], fsPath: string): TreeItem
   return null
 }
 
+/** Every file whose `routePath` is `path`, in tree order. */
+export function findItemsFromRoute(tree: TreeItem[], path: string): TreeItem[] {
+  const found: TreeItem[] = []
+  for (const item of tree) {
+    if (item.type === 'file' && item.routePath === path) found.push(item)
+    if (item.type === 'directory' && item.children) found.push(...findItemsFromRoute(item.children, path))
+  }
+  return found
+}
+
 export function findItemFromRoute(tree: TreeItem[], route: RouteLocationNormalized): TreeItem | null {
   for (const item of tree) {
     if (item.routePath === route.path) {
