@@ -109,6 +109,8 @@ export const createMockHost = (): StudioHost => ({
   app: {
     requestRerender: vi.fn(),
     navigateTo: vi.fn(),
+    resolveRoute: vi.fn(async (item: { path?: string }) => item.path ?? null),
+    resolveDocument: vi.fn(async (_path: string, candidates: string[]) => candidates[0] ?? null),
     getManifestId: vi.fn().mockResolvedValue('test-manifest-id'),
   },
   meta: {

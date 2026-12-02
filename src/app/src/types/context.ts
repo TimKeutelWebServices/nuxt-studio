@@ -1,3 +1,4 @@
+import type { PublishTarget } from './git'
 import type { TreeItem } from './tree'
 
 export enum StudioFeature {
@@ -56,6 +57,8 @@ export interface UploadMediaParams {
 
 export interface PublishBranchParams {
   commitMessage: string
+  /** `database` provider: save into the preview only, or publish to the live site too. */
+  target?: PublishTarget
 }
 
 export type ActionHandlerParams = {

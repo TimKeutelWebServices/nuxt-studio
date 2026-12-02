@@ -4,8 +4,10 @@ import { useStudio } from '../composables/useStudio'
 import { DraftStatus } from '../types'
 import { isMediaFile } from '../utils/file'
 import { COLOR_UI_STATUS_MAP } from '../utils/tree'
+import { useLiveTargets } from '../composables/useLiveTargets'
 
 const { context } = useStudio()
+const live = useLiveTargets()
 
 const groupedDrafts = computed(() => {
   return {
@@ -50,6 +52,34 @@ const statusConfig = {
     </div>
 
     <div class="flex-1 overflow-auto p-4">
+      <div
+        v-if="live.isDatabase"
+        class="mb-4 rounded-md border border-default bg-muted/40 p-3 text-xs flex flex-col gap-2"
+      >
+        <p class="font-semibold text-default">
+          {{ $t('studio.live.whereTitle') }}
+        </p>
+        <p class="flex items-start gap-2 text-muted">
+          <UIcon
+            name="i-lucide-eye"
+            class="size-3.5 mt-0.5 shrink-0"
+          />
+          <span>
+            <span class="font-medium text-default">{{ $t('studio.live.savePreview') }}:</span>
+            {{ $t('studio.live.whereText.preview', { host: live.previewHost.value }) }}
+          </span>
+        </p>
+        <p class="flex items-start gap-2 text-muted">
+          <UIcon
+            name="i-lucide-globe"
+            class="size-3.5 mt-0.5 shrink-0"
+          />
+          <span>
+            <span class="font-medium text-default">{{ $t('studio.live.publishLive') }}:</span>
+            {{ $t('studio.live.whereText.live', { host: live.liveHost.value }) }}
+          </span>
+        </p>
+      </div>
       <div class="flex flex-col gap-2 mx-auto">
         <template
           v-for="(drafts, status) in groupedDrafts"

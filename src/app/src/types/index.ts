@@ -113,6 +113,18 @@ export interface StudioHost {
     requestRerender: () => void
     navigateTo: (path: string) => void
     getCurrentRoute: () => RouteLocationNormalized
+    /**
+     * The page a content file is edited on. Defaults to the document's `path`;
+     * the host app can answer differently through the `studio:route:resolve`
+     * hook (`null` = the file has no page of its own).
+     */
+    resolveRoute: (item: { fsPath: string, collection?: string, path?: string }) => Promise<string | null>
+    /**
+     * The content file a page is edited in. `candidates` are the files whose
+     * resolved route is that page; the host app can pick one or name another
+     * through the `studio:document:resolve` hook.
+     */
+    resolveDocument: (path: string, candidates: string[]) => Promise<string | null>
     registerServiceWorker: () => void
     unregisterServiceWorker: () => void
   }

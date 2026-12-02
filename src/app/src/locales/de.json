@@ -438,6 +438,26 @@
     },
     "content": {
       "initialMarkdownContent": "# {title} Datei"
+    },
+    "live": {
+      "savePreview": "Vorschau",
+      "publishLive": "Veröffentlichen",
+      "savePreviewTooltip": "Nur in der Vorschau speichern — sichtbar auf {host}, Besucher sehen noch nichts",
+      "publishLiveTooltip": "Speichern und sofort für alle Besucher auf {host} veröffentlichen",
+      "whereTitle": "Wohin sollen die Änderungen?",
+      "whereText": {
+        "preview": "nur in der Vorschau ({host}) sichtbar. Besucher der Website sehen sie erst, wenn du veröffentlichst.",
+        "live": "sofort auf der Website ({host}) für alle Besucher sichtbar."
+      },
+      "successPreviewTitle": "In der Vorschau gespeichert",
+      "successPreviewText": "{count} Änderung ist jetzt auf {host} zu sehen. Auf der Website erscheint sie erst nach dem Veröffentlichen. | {count} Änderungen sind jetzt auf {host} zu sehen. Auf der Website erscheinen sie erst nach dem Veröffentlichen.",
+      "successLiveTitle": "Veröffentlicht",
+      "successLiveText": "{count} Änderung ist jetzt live auf {host}. | {count} Änderungen sind jetzt live auf {host}.",
+      "failedPreview": "Speichern in der Vorschau ({host}) hat nicht geklappt.",
+      "failedLive": "Veröffentlichen auf {host} hat nicht geklappt.",
+      "retryHint": "Deine Änderungen sind nicht verloren. Versuch es einfach noch einmal — was schon gespeichert wurde, wird dabei nicht doppelt gespeichert.",
+      "pendingButton": "Veröffentlichen",
+      "pendingTooltip": "{count} gespeicherte Änderung ist nur in der Vorschau — hier auf {host} veröffentlichen | {count} gespeicherte Änderungen sind nur in der Vorschau — hier auf {host} veröffentlichen"
     }
   }
 }

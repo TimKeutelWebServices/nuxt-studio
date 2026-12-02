@@ -10,6 +10,16 @@ export const useStudioState = createSharedComposable(() => {
   const preferences = useStorage<StudioConfig>('studio-preferences', { syncEditorAndRoute: true, showTechnicalMode: false, editorMode: 'tiptap', debug: false, enableAICompletion: true })
   const location = useStorage<StudioLocation>('studio-active', { active: false, feature: StudioFeature.Content, fsPath: '/' })
 
+  // Editor ⇆ page sync used to open the wrong page for files whose `path` is
+  // no URL (TKWS fork, `studio:route:resolve`), so editors switched it off.
+  // Now that it lands on the right page, it is switched on once for everyone;
+  // turning it off afterwards sticks.
+  const SYNC_RESET = 'studio-sync-reset-v2'
+  if (typeof localStorage !== 'undefined' && !localStorage.getItem(SYNC_RESET)) {
+    preferences.value = { ...preferences.value, syncEditorAndRoute: true }
+    localStorage.setItem(SYNC_RESET, '1')
+  }
+
   function setLocation(feature: StudioFeature, fsPath: string) {
     location.value = { active: true, feature, fsPath }
   }

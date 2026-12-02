@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildTree, findParentFromFsPath, findItemFromRoute, findItemFromFsPath, findDescendantsFileItemsFromFsPath, getTreeStatus } from '../../../src/utils/tree'
+import { buildTree, findParentFromFsPath, findItemFromRoute, findItemsFromRoute, findItemFromFsPath, findDescendantsFileItemsFromFsPath, getTreeStatus } from '../../../src/utils/tree'
 import { tree } from '../../../test/mocks/tree'
 import type { TreeItem } from '../../../src/types/tree'
 import { dbItemsList, languagePrefixedDbItemsList, nestedDbItemsList } from '../../../test/mocks/database'
@@ -1015,5 +1015,19 @@ describe('findDescendantsFileItemsFromFsPath', () => {
 
     expect(descendants).toHaveLength(1)
     expect(descendants[0].fsPath).toBe('1.getting-started/1.advanced/1.studio.md')
+  })
+})
+
+describe('findItemsFromRoute', () => {
+  it('returns every file of a route, in tree order', () => {
+    const items: TreeItem[] = [
+      { name: 'landing', fsPath: 'site/landing.yml', type: 'file', routePath: '/' },
+      { name: 'reviews', fsPath: 'site/reviews', type: 'directory', children: [
+        { name: 'a', fsPath: 'site/reviews/a.yml', type: 'file', routePath: '/' },
+      ] },
+      { name: 'about', fsPath: 'site/about.md', type: 'file', routePath: '/about' },
+    ]
+    expect(findItemsFromRoute(items, '/').map(item => item.fsPath)).toEqual(['site/landing.yml', 'site/reviews/a.yml'])
+    expect(findItemsFromRoute(items, '/nope')).toEqual([])
   })
 })

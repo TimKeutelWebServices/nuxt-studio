@@ -15,7 +15,19 @@ export interface Repository {
    * @default 'https://gitlab.com'
    */
   instanceUrl?: string
+  /**
+   * `database` provider only: the environment a save can additionally be
+   * published to (default `prod`), and where each environment can be seen.
+   */
+  liveBranch?: string
+  previewUrl?: string
+  liveUrl?: string
+  /** `database` provider only: a host page that publishes saved preview changes. */
+  publishPage?: string
 }
+
+/** Where a save goes: the environment Studio writes to, or on to the live site. */
+export type PublishTarget = 'preview' | 'live'
 
 export interface GitBaseOptions {
   owner: string
@@ -30,6 +42,7 @@ export interface GitOptions extends GitBaseOptions {
   rootDir: string
   token: string
   instanceUrl?: string
+  liveBranch?: string
 }
 
 export interface CommitFilesOptions extends GitBaseOptions {
@@ -46,7 +59,7 @@ export interface RawFile {
 
 export interface GitProviderAPI {
   fetchFile(path: string, options?: { cached?: boolean }): Promise<GitFile | null>
-  commitFiles(files: RawFile[], message: string): Promise<CommitResult | null>
+  commitFiles(files: RawFile[], message: string, options?: { target?: PublishTarget }): Promise<CommitResult | null>
   getRepositoryUrl(): string
   getBranchUrl(): string
   getCommitUrl(sha: string): string

@@ -4,6 +4,8 @@ import * as z from 'zod'
 import { useStudio } from '../../composables/useStudio'
 import { useRouter } from 'vue-router'
 import { StudioBranchActionId } from '../../types'
+import type { PublishTarget } from '../../types'
+import { useLiveTargets } from '../../composables/useLiveTargets'
 import { useStudioState } from '../../composables/useStudioState'
 import { useI18n } from 'vue-i18n'
 import { useAI } from '../../composables/useAI'
@@ -13,6 +15,7 @@ const { location } = useStudioState()
 const { context, host } = useStudio()
 const { t } = useI18n()
 const ai = useAI(host)
+const live = useLiveTargets()
 
 const commitMessagePrefix = host.meta.git?.commit?.messagePrefix ?? ''
 
@@ -68,16 +71,26 @@ const tooltipText = computed(() => {
   return t('studio.tooltips.publishChanges')
 })
 
-async function publishChanges() {
+const publishingTarget = ref<PublishTarget | null>(null)
+
+async function publishChanges(target?: PublishTarget) {
   if (isPublishing.value) return
+  // The two database buttons are plain buttons (the form's submit — Enter in
+  // the message field — saves into the preview), so validate here too.
+  if (validationErrors.value.length > 0) {
+    openTooltip.value = true
+    return
+  }
 
   isPublishing.value = true
+  publishingTarget.value = target ?? null
+  const targetQuery = target ? { target } : {}
   try {
     const changeCount = context.draftCount.value
-    await context.branchActionHandler[StudioBranchActionId.PublishBranch]({ commitMessage: state.commitMessage })
+    await context.branchActionHandler[StudioBranchActionId.PublishBranch]({ commitMessage: state.commitMessage, target })
 
     state.commitMessage = ''
-    await router.push({ path: '/success', query: { changeCount: changeCount.toString() } })
+    await router.push({ path: '/success', query: { changeCount: changeCount.toString(), ...targetQuery } })
   }
   catch (error) {
     const err = error as Error
@@ -85,12 +98,18 @@ async function publishChanges() {
       path: '/error',
       query: {
         error: err.message || t('studio.publish.failedGeneric'),
+        ...targetQuery,
       },
     })
   }
   finally {
     isPublishing.value = false
+    publishingTarget.value = null
   }
+}
+
+function submit() {
+  return publishChanges(live.isDatabase ? 'preview' : undefined)
 }
 
 async function suggestMessage() {
@@ -133,7 +152,7 @@ defineShortcuts({
     :schema="schema"
     :state="state"
     class="py-2 w-full"
-    @submit="publishChanges"
+    @submit="submit"
   >
     <div class="w-full flex items-center gap-2">
       <UTooltip
@@ -200,7 +219,39 @@ defineShortcuts({
         </UInput>
       </UFormField>
 
+      <template v-if="live.isDatabase">
+        <UTooltip
+          v-model:open="openTooltip"
+          :text="validationErrors.length > 0 ? tooltipText : $t('studio.live.savePreviewTooltip', { host: live.previewHost.value })"
+        >
+          <UButton
+            type="button"
+            color="neutral"
+            variant="outline"
+            :loading="isPublishing && publishingTarget === 'preview'"
+            :disabled="isPublishing"
+            icon="i-lucide-eye"
+            :label="$t('studio.live.savePreview')"
+            :ui="{ leadingIcon: 'size-3.5' }"
+            @click="publishChanges('preview')"
+          />
+        </UTooltip>
+        <UTooltip :text="$t('studio.live.publishLiveTooltip', { host: live.liveHost.value })">
+          <UButton
+            type="button"
+            color="primary"
+            variant="solid"
+            :loading="isPublishing && publishingTarget === 'live'"
+            :disabled="isPublishing"
+            icon="i-lucide-globe"
+            :label="$t('studio.live.publishLive')"
+            :ui="{ leadingIcon: 'size-3.5' }"
+            @click="publishChanges('live')"
+          />
+        </UTooltip>
+      </template>
       <UTooltip
+        v-else
         v-model:open="openTooltip"
         :text="tooltipText"
       >
