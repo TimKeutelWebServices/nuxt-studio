@@ -3,6 +3,7 @@ import { createError, eventHandler, readBody } from "h3";
 import { useRuntimeConfig } from "#imports";
 import { VIRTUAL_MEDIA_COLLECTION_NAME } from "../../../utils/constants.js";
 import { requireStudioAuth } from "../../utils/auth.js";
+import { listAllPathnames } from "../../utils/media/blob.js";
 import { blob } from "hub:blob";
 export default eventHandler(async (event) => {
   await requireStudioAuth(event);
@@ -14,10 +15,8 @@ export default eventHandler(async (event) => {
     if (isBaseKey) {
       const subPath = key.slice(0, -1).replace(/:/g, "/");
       const effectivePrefix = prefix ? subPath ? `${prefix}/${subPath}` : prefix : subPath;
-      const { blobs } = await blob.list(effectivePrefix ? { prefix: `${effectivePrefix}/` } : {});
-      return blobs.map((b) => {
-        return prefix ? b.pathname.slice(`${prefix}/`.length) : b.pathname;
-      });
+      const pathnames = await listAllPathnames(blob.list, effectivePrefix ? `${effectivePrefix}/` : void 0);
+      return pathnames.map((pathname2) => prefix ? pathname2.slice(`${prefix}/`.length) : pathname2);
     }
     const blobPath = key.replace(/:/g, "/");
     const pathname = prefix ? `${prefix}/${blobPath}` : blobPath;

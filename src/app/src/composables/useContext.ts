@@ -139,7 +139,10 @@ export const useContext = createSharedComposable((
       unsetActionInProgress()
 
       if (gitkeepFsPath) {
-        await activeTree.value.selectParentByFsPath(gitkeepFsPath)
+        // Select the folder itself rather than "the parent of its .gitkeep": files listed from
+        // external storage carry a leading slash in the tree (`/photos/.gitkeep`), which this path
+        // does not have, so that lookup found nothing and dropped the user back at the root.
+        await activeTree.value.selectItemByFsPath(fsPath)
       }
     },
     [StudioItemActionId.CreateDocument]: async (params: CreateFileParams) => {

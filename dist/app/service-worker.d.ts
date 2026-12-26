@@ -28,17 +28,6 @@ declare module '@tiptap/core' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        aiTransform: {
-            transformSelection: (mode: string, transformFn: () => Promise<string>) => ReturnType;
-            acceptTransform: () => ReturnType;
-            declineTransform: () => ReturnType;
-        };
-    }
-}
-
-
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
         Binding: {
             /**
              * Insert a binding node
@@ -59,8 +48,22 @@ declare module '@tiptap/core' {
 
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        callout: {
-            setCallout: (tag: string, slot?: string) => ReturnType;
+        InlineElement: {
+            /**
+             * Toggle a InlineElement
+             */
+            setInlineElement: (tag: string) => ReturnType;
+        };
+    }
+}
+
+
+declare module '@tiptap/core' {
+    interface Commands<ReturnType> {
+        aiTransform: {
+            transformSelection: (mode: string, transformFn: () => Promise<string>) => ReturnType;
+            acceptTransform: () => ReturnType;
+            declineTransform: () => ReturnType;
         };
     }
 }
@@ -79,18 +82,6 @@ declare module '@tiptap/core' {
     interface Commands<ReturnType> {
         Frontmatter: {
             handleFrontmatterBackspace: () => ReturnType;
-        };
-    }
-}
-
-
-declare module '@tiptap/core' {
-    interface Commands<ReturnType> {
-        InlineElement: {
-            /**
-             * Toggle a InlineElement
-             */
-            setInlineElement: (tag: string) => ReturnType;
         };
     }
 }
@@ -121,6 +112,15 @@ declare module '@tiptap/vue-3' {
 }
 
 
+declare module '@tiptap/vue-3' {
+    interface Commands<ReturnType> {
+        videoPicker: {
+            insertVideoPicker: () => ReturnType;
+        };
+    }
+}
+
+
 declare module '@tiptap/core' {
     interface Commands<ReturnType> {
         SpanStyle: {
@@ -141,10 +141,10 @@ declare module '@tiptap/core' {
 }
 
 
-declare module '@tiptap/vue-3' {
+declare module '@tiptap/core' {
     interface Commands<ReturnType> {
-        videoPicker: {
-            insertVideoPicker: () => ReturnType;
+        callout: {
+            setCallout: (tag: string, slot?: string) => ReturnType;
         };
     }
 }
