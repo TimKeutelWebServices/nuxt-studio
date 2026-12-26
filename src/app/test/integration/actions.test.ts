@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { joinURL } from 'ufo'
 import { DraftStatus, StudioItemActionId, type TreeItem, type DatabaseItem } from '../../src/types'
 import { normalizeKey, generateUniqueDocumentFsPath, generateUniqueMediaFsPath } from '../utils'
-import { fsPathToId } from '../mocks/host'
+import { createMockHost, fsPathToId } from '../mocks/host'
 import { createMockFile, createMockMedia, setupMediaMocks } from '../mocks/media'
 import { findItemFromFsPath } from '../../src/utils/tree'
 import { mockStorageDraft, mockHost, mockGit, routeState, cleanAndSetupContext } from '../utils/context'
@@ -1251,5 +1251,45 @@ describe('Media - Action Chains Integration Tests', () => {
     expect(consoleInfoSpy).toHaveBeenCalledWith('studio:draft:media:updated have been called by', 'useDraftBase.create')
     expect(consoleInfoSpy).toHaveBeenCalledWith('studio:draft:media:updated have been called by', 'useDraftBase.create')
     expect(consoleInfoSpy).toHaveBeenCalledWith('studio:draft:media:updated have been called by', 'useDraftBase.revert')
+  })
+
+  it('CreateMediaFolder opens the new folder', async () => {
+    await context.itemActionHandler[StudioItemActionId.CreateMediaFolder]({ fsPath: 'photos/portraits' })
+
+    expect(context.activeTree.value.currentItem.value).toMatchObject({ type: 'directory', fsPath: 'photos/portraits' })
+  })
+})
+
+describe('External media - Action Chains Integration Tests', () => {
+  let context: Awaited<ReturnType<typeof cleanAndSetupContext>>
+
+  beforeEach(async () => {
+    routeState.name = 'media'
+
+    // External storage is listed by key, and every fsPath made from a key starts with a slash
+    // (see `mediaItemFieldsFromKey` in the module). The folders in the tree never do.
+    const keys = new Set(['photos/anna.jpg'])
+    const externalHost = createMockHost()
+    externalHost.meta.media = { external: true }
+    externalHost.media.upsert = async (fsPath) => {
+      keys.add(fsPath)
+    }
+    externalHost.media.list = async () => {
+      return [...keys].map(key => createMockMedia(fsPathToId(key, 'media'), { fsPath: `/${key}` }))
+    }
+
+    context = await cleanAndSetupContext(externalHost, mockGit)
+  })
+
+  it('CreateMediaFolder opens the new folder instead of falling back to the root', async () => {
+    await context.itemActionHandler[StudioItemActionId.CreateMediaFolder]({ fsPath: 'photos/portraits' })
+
+    expect(context.activeTree.value.currentItem.value).toMatchObject({ type: 'directory', fsPath: 'photos/portraits' })
+  })
+
+  it('CreateMediaFolder opens a new folder at the root', async () => {
+    await context.itemActionHandler[StudioItemActionId.CreateMediaFolder]({ fsPath: 'portraits' })
+
+    expect(context.activeTree.value.currentItem.value).toMatchObject({ type: 'directory', fsPath: 'portraits' })
   })
 })
