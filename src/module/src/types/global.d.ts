@@ -9,6 +9,8 @@ declare module '#content/preview' {
 declare module 'hub:blob' {
   interface BlobListResult {
     blobs: Array<{ pathname: string, [key: string]: unknown }>
+    hasMore: boolean
+    cursor?: string
   }
 
   interface BlobMetadata {
@@ -17,7 +19,7 @@ declare module 'hub:blob' {
   }
 
   export const blob: {
-    list: (options: { prefix?: string }) => Promise<BlobListResult>
+    list: (options: { prefix?: string, cursor?: string }) => Promise<BlobListResult>
     head: (pathname: string) => Promise<BlobMetadata | null>
     get: (pathname: string) => Promise<Blob | null>
     put: (pathname: string, data: string | Uint8Array | Blob, options?: { contentType?: string }) => Promise<unknown>

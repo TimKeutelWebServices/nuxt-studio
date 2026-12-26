@@ -169,7 +169,15 @@ router.beforeEach((to, from) => {
         </UFieldGroup>
       </div>
 
-      <div ref="appPortal" />
+      <!--
+        Every menu, tooltip, select and modal is rendered in here, and it needs a layer of
+        its own: the page keeps its z-indexes while the panel is open (a sticky header
+        almost always has one), so whatever reached beyond the panel vanished behind it.
+      -->
+      <div
+        ref="appPortal"
+        class="relative z-[9999]"
+      />
     </UApp>
   </div>
 </template>
