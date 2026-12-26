@@ -134,7 +134,7 @@ const pendingActionLabel = computed(() => getPendingActionLabel(pendingAction.va
   <UDropdownMenu
     v-model:open="isOpen"
     :items="actions"
-    :content="{ side: 'bottom' }"
+    :content="{ side: 'bottom', align: 'end' }"
     :ui="{ content: 'w-42' }"
     size="xs"
   >

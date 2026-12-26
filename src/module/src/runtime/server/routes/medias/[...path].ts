@@ -3,6 +3,7 @@ import { createError, eventHandler, readBody } from 'h3'
 import { useRuntimeConfig } from '#imports'
 import { VIRTUAL_MEDIA_COLLECTION_NAME } from '../../../utils/constants'
 import { requireStudioAuth } from '../../utils/auth'
+import { listAllPathnames } from '../../utils/media/blob'
 import { blob } from 'hub:blob'
 
 export default eventHandler(async (event) => {
@@ -27,10 +28,8 @@ export default eventHandler(async (event) => {
       const effectivePrefix = prefix
         ? (subPath ? `${prefix}/${subPath}` : prefix)
         : subPath
-      const { blobs } = await blob.list(effectivePrefix ? { prefix: `${effectivePrefix}/` } : {})
-      return blobs.map((b: { pathname: string }) => {
-        return prefix ? b.pathname.slice(`${prefix}/`.length) : b.pathname
-      })
+      const pathnames = await listAllPathnames(blob.list, effectivePrefix ? `${effectivePrefix}/` : undefined)
+      return pathnames.map(pathname => prefix ? pathname.slice(`${prefix}/`.length) : pathname)
     }
 
     const blobPath = key.replace(/:/g, '/')
